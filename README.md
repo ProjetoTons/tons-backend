@@ -233,6 +233,9 @@ Configurações principais em [src/main/resources/application.properties](src/ma
 | `WHATSAPP_PHONE_NUMBER_ID`     | ID do telefone da API WhatsApp         | —                                   |
 | `WHATSAPP_ACCESS_TOKEN`        | Token da API WhatsApp                  | —                                   |
 | `CLOUDINARY_URL`                | URL de conexão do Cloudinary           | —                                   |
+| `REDIS_HOST`                   | Host do Redis usado pelo cache          | `localhost`                         |
+| `REDIS_PORT`                   | Porta do Redis                          | `6379`                               |
+| `REDIS_PASSWORD`               | Senha do Redis, se configurada          | —                                    |
 
 No PowerShell, configure a sessão antes de executar:
 
@@ -247,6 +250,8 @@ $env:WHATSAPP_ACCESS_TOKEN = "seu-token"
 $env:CLOUDINARY_URL = "sua-url"
 ./mvnw spring-boot:run
 ```
+
+O Spring carrega as variáveis do arquivo `.env` na raiz do projeto. O Redis precisa estar em execução e acessível no host/porta configurados; a aplicação não inicia o Redis pelo Docker Compose. As listas de produtos e categorias usam cache Redis com expiração, e alterações em produtos invalidam as listas relacionadas.
 
 ---
 
