@@ -1,7 +1,7 @@
 package br.com.tonspersonalizados.controller.produto;
 
 import br.com.tonspersonalizados.entity.produtos.CategoriaProduto;
-import br.com.tonspersonalizados.service.produto.CategoriaProdutoService;
+import br.com.tonspersonalizados.usecase.produto.ListarCategoriasUseCase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 class CategoriaControllerTest {
 
     @Mock
-    private CategoriaProdutoService categoriaProdutoService;
+    private ListarCategoriasUseCase listarCategoriasUseCase;
 
     @InjectMocks
     private CategoriaController controller;
@@ -35,7 +35,7 @@ class CategoriaControllerTest {
         List<CategoriaProduto> categorias =
                 List.of(categoria1, categoria2);
 
-        when(categoriaProdutoService.listarTodos())
+        when(listarCategoriasUseCase.executar())
                 .thenReturn(categorias);
 
         // Act
@@ -47,7 +47,7 @@ class CategoriaControllerTest {
         assertNotNull(resposta.getBody());
         assertEquals(2, resposta.getBody().size());
 
-        verify(categoriaProdutoService).listarTodos();
+        verify(listarCategoriasUseCase).executar();
     }
 
     @Test
@@ -55,7 +55,7 @@ class CategoriaControllerTest {
     void deveRetornarListaVaziaQuandoNaoHouverCategorias() {
 
         // Arrange
-        when(categoriaProdutoService.listarTodos())
+        when(listarCategoriasUseCase.executar())
                 .thenReturn(List.of());
 
         // Act
@@ -67,6 +67,6 @@ class CategoriaControllerTest {
         assertNotNull(resposta.getBody());
         assertTrue(resposta.getBody().isEmpty());
 
-        verify(categoriaProdutoService).listarTodos();
+        verify(listarCategoriasUseCase).executar();
     }
 }

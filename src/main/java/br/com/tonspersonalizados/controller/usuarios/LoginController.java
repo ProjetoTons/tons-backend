@@ -3,7 +3,9 @@ package br.com.tonspersonalizados.controller.usuarios;
 import br.com.tonspersonalizados.dto.usuarios.LoginRequestDto;
 import br.com.tonspersonalizados.dto.usuarios.ResetSenhaRequestDto;
 import br.com.tonspersonalizados.dto.usuarios.UsuarioTokenDto;
-import br.com.tonspersonalizados.service.usuarios.AutenticacaoService;
+import br.com.tonspersonalizados.usecase.usuarios.EnviarEmailResetSenhaUseCase;
+import br.com.tonspersonalizados.usecase.usuarios.LoginUseCase;
+import br.com.tonspersonalizados.usecase.usuarios.ResetarSenhaUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -17,10 +19,16 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Login")
 public class LoginController {
 
-    private final AutenticacaoService autenticacaoService;
+    private final LoginUseCase loginUseCase;
+    private final EnviarEmailResetSenhaUseCase enviarEmailResetSenhaUseCase;
+    private final ResetarSenhaUseCase resetarSenhaUseCase;
 
-    public LoginController(AutenticacaoService autenticacaoService) {
-        this.autenticacaoService = autenticacaoService;
+    public LoginController(LoginUseCase loginUseCase,
+            EnviarEmailResetSenhaUseCase enviarEmailResetSenhaUseCase,
+            ResetarSenhaUseCase resetarSenhaUseCase) {
+        this.loginUseCase = loginUseCase;
+        this.enviarEmailResetSenhaUseCase = enviarEmailResetSenhaUseCase;
+        this.resetarSenhaUseCase = resetarSenhaUseCase;
     }
 
     @Operation(summary = "Autenticação (Login)", description = "Realiza a autenticação de um usuário ou funcionário e retorna um token JWT.")
@@ -32,7 +40,7 @@ public class LoginController {
     //usando o post por ser mais seguro já que ele possui uma critografia própria, melhor para transitar com a senha do usuário
     public ResponseEntity<UsuarioTokenDto> login(@RequestBody @Valid LoginRequestDto loginDto) {
 
-        UsuarioTokenDto loginValidado = autenticacaoService.login(loginDto);
+        UsuarioTokenDto loginValidado = loginUseCase.executar(loginDto);
 
         return ResponseEntity.ok(loginValidado);
     }
@@ -45,7 +53,7 @@ public class LoginController {
     })
     @PostMapping("/esqueci-senha")
     public ResponseEntity esqueceuSenha(@RequestParam @Valid String email) {
-        autenticacaoService.enviarEmailResetSenha(email);
+        enviarEmailResetSenhaUseCase.executar(email);
         return ResponseEntity.noContent().build();
     }
 
@@ -58,7 +66,7 @@ public class LoginController {
     })
     @PostMapping("/reset-senha")
     public ResponseEntity<Void> resetarSenha(@RequestBody @Valid ResetSenhaRequestDto request) {
-        autenticacaoService.resetarSenha(request.getToken(), request.getNovaSenha());
+        resetarSenhaUseCase.executar(request.getToken(), request.getNovaSenha());
         return ResponseEntity.noContent().build();
     }
 }

@@ -4,8 +4,7 @@ import br.com.tonspersonalizados.config.AutenticacaoFilter;
 import br.com.tonspersonalizados.config.SecurityConfiguracao;
 import br.com.tonspersonalizados.dto.usuarios.UsuarioResponseDto;
 import br.com.tonspersonalizados.exception.usuarios.UsuarioNaoEncontradoException;
-import br.com.tonspersonalizados.service.usuarios.AutenticacaoService;
-import br.com.tonspersonalizados.service.usuarios.UsuarioService;
+import br.com.tonspersonalizados.usecase.usuarios.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +12,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Testes de camada web do UsuarioController (@WebMvcTest + MockMvc).
  * Foco em status HTTP: 201 (criado), 400 (corpo inválido), 200/404 (busca).
- * UsuarioService e AutenticacaoService são mocks; a segurança é desligada.
+ * UseCases são mocks; a segurança é desligada.
  */
 @WebMvcTest(controllers = UsuarioController.class,
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
@@ -38,9 +38,21 @@ class UsuarioControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private UsuarioService usuarioService;
-    @MockitoBean
-    private AutenticacaoService autenticacaoService;
+    private CadastrarUsuarioUseCase cadastrarUsuarioUseCase;
+    @MockitoBean private CacheManager cacheManager;
+    @MockitoBean private BuscarUsuarioPorCpfUseCase buscarUsuarioPorCpfUseCase;
+    @MockitoBean private BuscarUsuarioPorIdUseCase buscarUsuarioPorIdUseCase;
+    @MockitoBean private CadastrarFuncionarioUseCase cadastrarFuncionarioUseCase;
+    @MockitoBean private ListarFuncionariosUseCase listarFuncionariosUseCase;
+    @MockitoBean private ListarClientesUseCase listarClientesUseCase;
+    @MockitoBean private AtualizarUsuarioUseCase atualizarUsuarioUseCase;
+    @MockitoBean private AlterarSenhaUseCase alterarSenhaUseCase;
+    @MockitoBean private AtualizarFuncionarioUseCase atualizarFuncionarioUseCase;
+    @MockitoBean private DeletarUsuarioUseCase deletarUsuarioUseCase;
+    @MockitoBean private CadastrarEnderecoUsuarioUseCase cadastrarEnderecoUsuarioUseCase;
+    @MockitoBean private BuscarEnderecoUsuarioUseCase buscarEnderecoUsuarioUseCase;
+    @MockitoBean private AtualizarEnderecoUsuarioUseCase atualizarEnderecoUsuarioUseCase;
+    @MockitoBean private DeletarEnderecoUsuarioUseCase deletarEnderecoUsuarioUseCase;
 
     @Test
     @DisplayName("POST /usuarios deve retornar 201 com corpo válido")
@@ -84,7 +96,7 @@ class UsuarioControllerTest {
     @DisplayName("GET /usuarios/{id} deve retornar 200 quando existir")
     void deveBuscarPorId() throws Exception {
         // Arrange
-        when(usuarioService.buscarPorIdDto(1L)).thenReturn(new UsuarioResponseDto());
+        when(buscarUsuarioPorIdUseCase.executar(1L)).thenReturn(new UsuarioResponseDto());
         // Act + Assert
         mockMvc.perform(get("/usuarios/{id}", 1))
                 .andExpect(status().isOk());
@@ -94,7 +106,7 @@ class UsuarioControllerTest {
     @DisplayName("GET /usuarios/{id} deve retornar 404 quando não existir")
     void deveRetornar404() throws Exception {
         // Arrange
-        when(usuarioService.buscarPorIdDto(99L))
+        when(buscarUsuarioPorIdUseCase.executar(99L))
                 .thenThrow(new UsuarioNaoEncontradoException("Usuário não encontrado"));
         // Act + Assert
         mockMvc.perform(get("/usuarios/{id}", 99))

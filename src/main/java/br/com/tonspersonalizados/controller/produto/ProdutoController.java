@@ -2,7 +2,7 @@ package br.com.tonspersonalizados.controller.produto;
 
 
 import br.com.tonspersonalizados.entity.produtos.Produto;
-import br.com.tonspersonalizados.service.produto.ProdutoService;
+import br.com.tonspersonalizados.usecase.produto.*;
 
 import org.springframework.http.ResponseEntity;
 
@@ -15,40 +15,70 @@ import java.util.List;
 @RequestMapping("/produtos")
 public class ProdutoController {
 
-    private final ProdutoService produtoService;
+    private final ListarProdutosUseCase listarProdutosUseCase;
+    private final ListarProdutosPorCategoriaUseCase listarProdutosPorCategoriaUseCase;
+    private final BuscarProdutoPorIdUseCase buscarProdutoPorIdUseCase;
+    private final ListarProdutosInteressadosUseCase listarProdutosInteressadosUseCase;
+    private final SalvarProdutoDeInteresseUseCase salvarProdutoDeInteresseUseCase;
+    private final RemoverProdutoDeInteresseUseCase removerProdutoDeInteresseUseCase;
+    private final LimparInteresseUseCase limparInteresseUseCase;
+    private final ListarProdutosFavoritosUseCase listarProdutosFavoritosUseCase;
+    private final FavoritarProdutoUseCase favoritarProdutoUseCase;
+    private final RemoverProdutoFavoritadoUseCase removerProdutoFavoritadoUseCase;
+    private final LimparFavoritosUseCase limparFavoritosUseCase;
 
-    public ProdutoController(ProdutoService produtoService) {
-        this.produtoService = produtoService;
+    public ProdutoController(ListarProdutosUseCase listarProdutosUseCase,
+            ListarProdutosPorCategoriaUseCase listarProdutosPorCategoriaUseCase,
+            BuscarProdutoPorIdUseCase buscarProdutoPorIdUseCase,
+            ListarProdutosInteressadosUseCase listarProdutosInteressadosUseCase,
+            SalvarProdutoDeInteresseUseCase salvarProdutoDeInteresseUseCase,
+            RemoverProdutoDeInteresseUseCase removerProdutoDeInteresseUseCase,
+            LimparInteresseUseCase limparInteresseUseCase,
+            ListarProdutosFavoritosUseCase listarProdutosFavoritosUseCase,
+            FavoritarProdutoUseCase favoritarProdutoUseCase,
+            RemoverProdutoFavoritadoUseCase removerProdutoFavoritadoUseCase,
+            LimparFavoritosUseCase limparFavoritosUseCase) {
+        this.listarProdutosUseCase = listarProdutosUseCase;
+        this.listarProdutosPorCategoriaUseCase = listarProdutosPorCategoriaUseCase;
+        this.buscarProdutoPorIdUseCase = buscarProdutoPorIdUseCase;
+        this.listarProdutosInteressadosUseCase = listarProdutosInteressadosUseCase;
+        this.salvarProdutoDeInteresseUseCase = salvarProdutoDeInteresseUseCase;
+        this.removerProdutoDeInteresseUseCase = removerProdutoDeInteresseUseCase;
+        this.limparInteresseUseCase = limparInteresseUseCase;
+        this.listarProdutosFavoritosUseCase = listarProdutosFavoritosUseCase;
+        this.favoritarProdutoUseCase = favoritarProdutoUseCase;
+        this.removerProdutoFavoritadoUseCase = removerProdutoFavoritadoUseCase;
+        this.limparFavoritosUseCase = limparFavoritosUseCase;
     }
 
     @GetMapping
     public ResponseEntity<List<Produto>> listarProdutos(){
-        return ResponseEntity.status(200).body(produtoService.obterTodos());
+        return ResponseEntity.status(200).body(listarProdutosUseCase.executar());
     }
 
     @GetMapping("/categorias/{idCategoria}")
     public ResponseEntity<List<Produto>> listarProdutosPorCategoria(@PathVariable Long idCategoria) {
 
-        return ResponseEntity.status(200).body(produtoService.obterProdutosPorCategoria(idCategoria));
+        return ResponseEntity.status(200).body(listarProdutosPorCategoriaUseCase.executar(idCategoria));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Produto> listarProdutoPorId(@PathVariable Long id) {
-        return ResponseEntity.status(200).body(produtoService.buscarPorId(id));
+        return ResponseEntity.status(200).body(buscarProdutoPorIdUseCase.executar(id));
     }
 
     @GetMapping("/interessados")
     public ResponseEntity<List<Produto>> listarProdutosInteressados(){
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
 
-        return ResponseEntity.status(200).body(produtoService.listarInteressados(userId));
+        return ResponseEntity.status(200).body(listarProdutosInteressadosUseCase.executar(userId));
     }
 
     @PostMapping("/{idProduto}/interesse")
     public ResponseEntity<Void> salvarProdutoDeInteresse(@PathVariable Long idProduto) {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
 
-        produtoService.salvarProdutoDeInteresse(idProduto, userId);
+        salvarProdutoDeInteresseUseCase.executar(idProduto, userId);
         return ResponseEntity.status(200).build();
 
     }
@@ -57,7 +87,7 @@ public class ProdutoController {
     public ResponseEntity<Void> deletarProdutoDeInteresse(@PathVariable Long idProduto) {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
 
-        produtoService.removerProdutoInteressado(idProduto, userId);
+        removerProdutoDeInteresseUseCase.executar(idProduto, userId);
         return ResponseEntity.status(200).build();
 
     }
@@ -65,7 +95,7 @@ public class ProdutoController {
     @DeleteMapping("/interesse")
     public ResponseEntity<Void> limparInteresse() {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
-        produtoService.limparInteresse(userId);
+        limparInteresseUseCase.executar(userId);
         return ResponseEntity.noContent().build();
     }
 
@@ -73,14 +103,14 @@ public class ProdutoController {
     public ResponseEntity<List<Produto>> listarProdutosFavoritos(){
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
 
-        return ResponseEntity.status(200).body(produtoService.listarFavoritos(userId));
+        return ResponseEntity.status(200).body(listarProdutosFavoritosUseCase.executar(userId));
     }
 
     @PostMapping("/{idProduto}/favorito")
     public ResponseEntity<Void> favoritarProduto(@PathVariable Long idProduto) {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
 
-        produtoService.favoritarProduto(idProduto, userId);
+        favoritarProdutoUseCase.executar(idProduto, userId);
 
         return ResponseEntity.status(204).build();
     }
@@ -90,7 +120,7 @@ public class ProdutoController {
 
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
 
-        produtoService.removerProdutoFavoritado(idProduto, userId);
+        removerProdutoFavoritadoUseCase.executar(idProduto, userId);
 
         return ResponseEntity.status(204).build();
     }
@@ -98,7 +128,7 @@ public class ProdutoController {
     @DeleteMapping("/favoritos")
     public ResponseEntity<Void> limparFavoritos() {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getDetails();
-        produtoService.limparFavoritos(userId);
+        limparFavoritosUseCase.executar(userId);
         return ResponseEntity.noContent().build();
     }
 }

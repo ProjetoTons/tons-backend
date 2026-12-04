@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.tonspersonalizados.dto.notificacoes.NotificacaoDto;
-import br.com.tonspersonalizados.service.notificacoes.NotificacaoService;
+import br.com.tonspersonalizados.usecase.notificacoes.EnviarEmailNotificacaoUseCase;
 
 @RestController
 @RequestMapping("/notificacao")
@@ -18,16 +18,16 @@ import br.com.tonspersonalizados.service.notificacoes.NotificacaoService;
 public class NotificacaoController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(NotificacaoController.class);
-    private final NotificacaoService service;
+    private final EnviarEmailNotificacaoUseCase enviarEmailNotificacaoUseCase;
 
-    public NotificacaoController(NotificacaoService service) {
-        this.service = service;
+    public NotificacaoController(EnviarEmailNotificacaoUseCase enviarEmailNotificacaoUseCase) {
+        this.enviarEmailNotificacaoUseCase = enviarEmailNotificacaoUseCase;
     }
 
     @PostMapping("/enviar-email")
     public ResponseEntity<String> enviarEmail(@RequestBody NotificacaoDto dto) {
         try {
-            service.enviarEmail(dto);
+            enviarEmailNotificacaoUseCase.executar(dto);
             return ResponseEntity.ok("Solicitação de envio de e-mail enfileirada.");
         } catch (Exception e) {
             LOGGER.error("Falha ao enviar e-mail de notificacao", e);

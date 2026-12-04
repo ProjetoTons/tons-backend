@@ -1,7 +1,10 @@
 package br.com.tonspersonalizados.controller.dashboard;
 
 import br.com.tonspersonalizados.dto.dashboard.*;
-import br.com.tonspersonalizados.service.dashboard.DashboardService;
+import br.com.tonspersonalizados.usecase.dashboard.CalcularKpisDashboardUseCase;
+import br.com.tonspersonalizados.usecase.dashboard.ListarGraficoEtapasUseCase;
+import br.com.tonspersonalizados.usecase.dashboard.ListarPerformanceFuncionariosUseCase;
+import br.com.tonspersonalizados.usecase.dashboard.ListarSubEtapasUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,10 +20,19 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "Bearer")
 public class DashboardController {
 
-    private final DashboardService dashboardService;
+    private final CalcularKpisDashboardUseCase calcularKpisDashboardUseCase;
+    private final ListarGraficoEtapasUseCase listarGraficoEtapasUseCase;
+    private final ListarSubEtapasUseCase listarSubEtapasUseCase;
+    private final ListarPerformanceFuncionariosUseCase listarPerformanceFuncionariosUseCase;
 
-    public DashboardController(DashboardService dashboardService) {
-        this.dashboardService = dashboardService;
+    public DashboardController(CalcularKpisDashboardUseCase calcularKpisDashboardUseCase,
+            ListarGraficoEtapasUseCase listarGraficoEtapasUseCase,
+            ListarSubEtapasUseCase listarSubEtapasUseCase,
+            ListarPerformanceFuncionariosUseCase listarPerformanceFuncionariosUseCase) {
+        this.calcularKpisDashboardUseCase = calcularKpisDashboardUseCase;
+        this.listarGraficoEtapasUseCase = listarGraficoEtapasUseCase;
+        this.listarSubEtapasUseCase = listarSubEtapasUseCase;
+        this.listarPerformanceFuncionariosUseCase = listarPerformanceFuncionariosUseCase;
     }
 
     @GetMapping("/kpis")
@@ -28,7 +40,7 @@ public class DashboardController {
     public ResponseEntity<KpisDashboardDto> getKpis(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return ResponseEntity.ok(dashboardService.calcularKpis(startDate, endDate));
+        return ResponseEntity.ok(calcularKpisDashboardUseCase.executar(startDate, endDate));
     }
 
     @GetMapping("/grafico-etapas")
@@ -36,7 +48,7 @@ public class DashboardController {
     public ResponseEntity<List<GraficoEtapaDto>> getGraficoEtapas(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return ResponseEntity.ok(dashboardService.graficoEtapas(startDate, endDate));
+        return ResponseEntity.ok(listarGraficoEtapasUseCase.executar(startDate, endDate));
     }
 
     @GetMapping("/grafico-etapas/{etapa}")
@@ -45,7 +57,7 @@ public class DashboardController {
             @PathVariable String etapa,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return ResponseEntity.ok(dashboardService.subEtapasPorEtapa(etapa, startDate, endDate));
+        return ResponseEntity.ok(listarSubEtapasUseCase.executar(etapa, startDate, endDate));
     }
 
     @GetMapping("/performance-funcionarios")
@@ -53,6 +65,6 @@ public class DashboardController {
     public ResponseEntity<List<PerformanceFuncionarioDto>> getPerformance(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return ResponseEntity.ok(dashboardService.performanceFuncionarios(startDate, endDate));
+        return ResponseEntity.ok(listarPerformanceFuncionariosUseCase.executar(startDate, endDate));
     }
 }

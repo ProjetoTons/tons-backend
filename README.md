@@ -23,11 +23,11 @@ Backend do sistema de comunicação unificada da **Tons Personalizados**, uma gr
 
 ## Sobre o Projeto
 
-A **Tons Personalizados** é uma gráfica especializada em sublimação e personalização (canecas, camisetas, quadros, etc.) que atende via WhatsApp e presencialmente. O sistema visa:
+A **Tons Personalizados** é uma gráfica especializada em sublimação e personalização (canecas, camisetas, quadros, etc.) que atende presencialmente e por canais digitais. O sistema visa:
 
 - **Vitrine digital** de produtos com categorias e favoritos
 - **Gestão de pedidos** com Kanban, status em tempo real e histórico
-- **Notificações automáticas** via WhatsApp (Evolution API) e e-mail
+- **Notificações automáticas** por e-mail
 - **Painéis por nível de acesso** (dono, funcionário, cliente)
 - **Dashboard de insights** com métricas de produção e vendas
 - **Formulário de feedback** pós-entrega
@@ -37,13 +37,12 @@ A **Tons Personalizados** é uma gráfica especializada em sublimação e person
 | #   | Requisito                            | Módulo        |
 | --- | ------------------------------------ | ------------- |
 | 1   | Portfólio / Vitrine de Produtos      | `produtos`    |
-| 2   | Integração WhatsApp                  | `notificacao` |
-| 3   | Painel de gerenciamento por nível    | `usuarios`    |
-| 4   | Painel de status do pedido (cliente) | `pedidos`     |
-| 5   | Dashboard de insights                | `pedidos`     |
-| 6   | Formulário de feedback               | `notificacao` |
-| 7   | Histórico de pedidos                 | `pedidos`     |
-| 8   | Favoritos                            | `produtos`    |
+| 2   | Painel de gerenciamento por nível    | `usuarios`    |
+| 3   | Painel de status do pedido (cliente) | `pedidos`     |
+| 4   | Dashboard de insights                | `pedidos`     |
+| 5   | Formulário de feedback               | `notificacao` |
+| 6   | Histórico de pedidos                 | `pedidos`     |
+| 7   | Favoritos                            | `produtos`    |
 
 ---
 
@@ -65,13 +64,13 @@ O backend é uma **aplicação monolítica Spring Boot** organizada em **arquite
                        │   :8080      │
                        └──────┬───────┘
                               │
-              ┌───────────────┼─────────────────┐
-              │               │                 │
-       ┌──────▼─────┐  ┌──────▼──────┐  ┌──────▼────────┐
-       │   MySQL    │  │   SMTP      │  │ Evolution API │
-       │  (única    │  │  (Gmail)    │  │  (WhatsApp)   │
-       │   DB)      │  │             │  │               │
-       └────────────┘  └─────────────┘  └───────────────┘
+              ┌───────────────┼───────────────┐
+              │               │
+       ┌──────▼─────┐  ┌──────▼──────┐
+       │   MySQL    │  │   SMTP      │
+       │  (única    │  │  (Gmail)    │
+       │   DB)      │  │             │
+       └────────────┘  └─────────────┘
 ```
 
 > **Histórico:** o projeto começou como 4 microsserviços (`usuarios-ms`, `pedidos-ms`, `produtos-ms`, `notificação-ms`) e foi consolidado em um monolito modular para simplificar deploy e operação. Ver [_bmad-output/planning-artifacts/06-arquitetura/plano-migracao-microservicos-para-monolito.md](../_bmad-output/planning-artifacts/06-arquitetura/plano-migracao-microservicos-para-monolito.md).
@@ -107,7 +106,7 @@ Ciclo de vida dos pedidos, Kanban, dashboard, histórico.
 
 ### `notificacao`
 
-Envio de e-mails (SMTP) e integração com WhatsApp via Evolution API. Templates e formulário de feedback.
+Envio de e-mails (SMTP), templates e formulário de feedback.
 
 ---
 
@@ -127,7 +126,6 @@ Envio de e-mails (SMTP) e integração com WhatsApp via Evolution API. Templates
 | Observabilidade| Spring Boot Actuator        | —          |
 | Utilitários    | Lombok                      | —          |
 | Build          | Maven Wrapper               | 3.9.x      |
-| WhatsApp       | Evolution API               | —          |
 
 ---
 
@@ -230,8 +228,6 @@ Configurações principais em [src/main/resources/application.properties](src/ma
 | `EMAIL_SERVICE_TOKEN`          | Token Bearer do microserviço           | —                                   |
 | `JWT_RESET_SECRET`             | Chave dos tokens de recuperação        | —                                   |
 | `RESET_SENHA_URL`              | URL do frontend para reset             | `http://localhost:5173/login/reset-senha?token=` |
-| `WHATSAPP_PHONE_NUMBER_ID`     | ID do telefone da API WhatsApp         | —                                   |
-| `WHATSAPP_ACCESS_TOKEN`        | Token da API WhatsApp                  | —                                   |
 | `CLOUDINARY_URL`                | URL de conexão do Cloudinary           | —                                   |
 | `REDIS_HOST`                   | Host do Redis usado pelo cache          | `localhost`                         |
 | `REDIS_PORT`                   | Porta do Redis                          | `6379`                               |
@@ -245,8 +241,6 @@ $env:JWT_SECRET = "chave-aleatoria-com-pelo-menos-32-caracteres"
 $env:JWT_RESET_SECRET = "outra-chave-aleatoria-com-pelo-menos-32-caracteres"
 $env:EMAIL_SERVICE_URL = "http://localhost:8081"
 $env:EMAIL_SERVICE_TOKEN = "seu-token-do-microservico"
-$env:WHATSAPP_PHONE_NUMBER_ID = "seu-id"
-$env:WHATSAPP_ACCESS_TOKEN = "seu-token"
 $env:CLOUDINARY_URL = "sua-url"
 ./mvnw spring-boot:run
 ```

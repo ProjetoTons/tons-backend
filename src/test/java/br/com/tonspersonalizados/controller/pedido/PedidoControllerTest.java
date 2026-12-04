@@ -5,7 +5,7 @@ import br.com.tonspersonalizados.config.SecurityConfiguracao;
 import br.com.tonspersonalizados.dto.pedidos.PedidoRequestDto;
 import br.com.tonspersonalizados.dto.pedidos.PedidoResponseDto;
 import br.com.tonspersonalizados.exception.pedido.PedidoNaoEncontradoException;
-import br.com.tonspersonalizados.service.pedido.PedidoService;
+import br.com.tonspersonalizados.usecase.pedido.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
+import org.springframework.cache.CacheManager;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -57,7 +58,19 @@ class PedidoControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private PedidoService pedidoService;
+    private CriarPedidoUseCase criarPedidoUseCase;
+    @MockitoBean
+    private CacheManager cacheManager;
+    @MockitoBean private ListarTodosPedidosUseCase listarTodosPedidosUseCase;
+    @MockitoBean private ListarMeusPedidosEmAndamentoUseCase listarMeusPedidosEmAndamentoUseCase;
+    @MockitoBean private ListarMeusPedidosFinalizadosUseCase listarMeusPedidosFinalizadosUseCase;
+    @MockitoBean private ListarHistoricoPaginadoUseCase listarHistoricoPaginadoUseCase;
+    @MockitoBean private BuscarPedidoPorIdUseCase buscarPedidoPorIdUseCase;
+    @MockitoBean private AvancarEtapaPedidoUseCase avancarEtapaPedidoUseCase;
+    @MockitoBean private AtribuirResponsavelPedidoUseCase atribuirResponsavelPedidoUseCase;
+    @MockitoBean private ListarHistoricoEtapasPedidoUseCase listarHistoricoEtapasPedidoUseCase;
+    @MockitoBean private AtualizarPedidoUseCase atualizarPedidoUseCase;
+    @MockitoBean private CancelarPedidoUseCase cancelarPedidoUseCase;
 
         @Autowired
         private PedidoController pedidoController;
@@ -74,7 +87,7 @@ class PedidoControllerTest {
 
                 assertThrows(AccessDeniedException.class,
                                 () -> pedidoController.criarPedido(new PedidoRequestDto()));
-                verifyNoInteractions(pedidoService);
+                verifyNoInteractions(criarPedidoUseCase);
         }
 
         @Test
@@ -82,13 +95,13 @@ class PedidoControllerTest {
         void devePermitirCriacaoParaAdm() {
                 autenticarComo("Adm");
                 PedidoResponseDto respostaEsperada = new PedidoResponseDto();
-                when(pedidoService.criarPedido(any(PedidoRequestDto.class))).thenReturn(respostaEsperada);
+                when(criarPedidoUseCase.executar(any(PedidoRequestDto.class))).thenReturn(respostaEsperada);
 
                 var resposta = pedidoController.criarPedido(new PedidoRequestDto());
 
                 assertEquals(201, resposta.getStatusCode().value());
                 assertSame(respostaEsperada, resposta.getBody());
-                verify(pedidoService).criarPedido(any(PedidoRequestDto.class));
+                verify(criarPedidoUseCase).executar(any(PedidoRequestDto.class));
         }
 
         private void autenticarComo(String autoridade) {
@@ -101,7 +114,7 @@ class PedidoControllerTest {
     @Test
     @DisplayName("GET /pedidos deve retornar página e aceitar filtros")
     void deveListarTodos() throws Exception {
-        when(pedidoService.listarTodos(any(Pageable.class), nullable(String.class), nullable(String.class),
+        when(listarTodosPedidosUseCase.executar(any(Pageable.class), nullable(String.class), nullable(String.class),
                 nullable(String.class), nullable(Long.class), eq(false)))
                 .thenReturn(Page.empty(org.springframework.data.domain.PageRequest.of(1, 5)));
 
@@ -120,7 +133,7 @@ class PedidoControllerTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.totalElements").value(0))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.totalPages").value(0));
 
-        verify(pedidoService).listarTodos(any(Pageable.class), eq("Finalizados"), eq("Concluído"),
+        verify(listarTodosPedidosUseCase).executar(any(Pageable.class), eq("Finalizados"), eq("Concluído"),
                 eq("pedido"), eq(12L), eq(false));
     }
 
@@ -133,7 +146,7 @@ class PedidoControllerTest {
         autenticacao.setDetails(42L);
         contexto.setAuthentication(autenticacao);
         SecurityContextHolder.setContext(contexto);
-        when(pedidoService.listarMeuHistoricoPaginado(eq(42), eq("CANCELADOS"), any(Pageable.class)))
+        when(listarHistoricoPaginadoUseCase.executar(eq(42), eq("CANCELADOS"), any(Pageable.class)))
                 .thenReturn(Page.empty(org.springframework.data.domain.PageRequest.of(1, 3)));
 
         mockMvc.perform(get("/pedidos/meus/historico/paginado")
@@ -147,14 +160,14 @@ class PedidoControllerTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.totalElements").value(0))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.totalPages").value(0));
 
-        verify(pedidoService).listarMeuHistoricoPaginado(eq(42), eq("CANCELADOS"), any(Pageable.class));
+        verify(listarHistoricoPaginadoUseCase).executar(eq(42), eq("CANCELADOS"), any(Pageable.class));
     }
 
     @Test
     @DisplayName("GET /pedidos/{id} deve retornar 200 quando existir")
     void deveBuscarPorId() throws Exception {
         // Arrange
-        when(pedidoService.buscarPorId(1)).thenReturn(new PedidoResponseDto());
+        when(buscarPedidoPorIdUseCase.executar(1)).thenReturn(new PedidoResponseDto());
         // Act + Assert
         mockMvc.perform(get("/pedidos/{id}", 1))
                 .andExpect(status().isOk());
@@ -164,7 +177,7 @@ class PedidoControllerTest {
     @DisplayName("GET /pedidos/{id} deve retornar 404 quando não existir")
     void deveRetornar404() throws Exception {
         // Arrange
-        when(pedidoService.buscarPorId(99))
+        when(buscarPedidoPorIdUseCase.executar(99))
                 .thenThrow(new PedidoNaoEncontradoException("Pedido não encontrado"));
         // Act + Assert
         mockMvc.perform(get("/pedidos/{id}", 99))

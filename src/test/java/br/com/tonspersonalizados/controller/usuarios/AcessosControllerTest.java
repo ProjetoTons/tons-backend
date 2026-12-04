@@ -1,7 +1,7 @@
 package br.com.tonspersonalizados.controller.usuarios;
 
 import br.com.tonspersonalizados.entity.usuarios.Acesso;
-import br.com.tonspersonalizados.service.usuarios.AcessoService;
+import br.com.tonspersonalizados.usecase.usuarios.ListarAcessosUseCase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 class AcessoControllerTest {
 
     @Mock
-    private AcessoService acessoService;
+    private ListarAcessosUseCase listarAcessosUseCase;
 
     @InjectMocks
     private AcessoController controller;
@@ -34,7 +34,7 @@ class AcessoControllerTest {
 
         List<Acesso> acessos = List.of(acesso1, acesso2);
 
-        when(acessoService.listarTodos())
+        when(listarAcessosUseCase.executar())
                 .thenReturn(acessos);
 
         // Act
@@ -46,7 +46,7 @@ class AcessoControllerTest {
         assertNotNull(resposta.getBody());
         assertEquals(2, resposta.getBody().size());
 
-        verify(acessoService).listarTodos();
+        verify(listarAcessosUseCase).executar();
     }
 
     @Test
@@ -54,7 +54,7 @@ class AcessoControllerTest {
     void deveRetornarListaVaziaQuandoNaoHouverAcessos() {
 
         // Arrange
-        when(acessoService.listarTodos())
+        when(listarAcessosUseCase.executar())
                 .thenReturn(List.of());
 
         // Act
@@ -66,6 +66,6 @@ class AcessoControllerTest {
         assertNotNull(resposta.getBody());
         assertTrue(resposta.getBody().isEmpty());
 
-        verify(acessoService).listarTodos();
+        verify(listarAcessosUseCase).executar();
     }
 }

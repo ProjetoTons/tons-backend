@@ -261,7 +261,7 @@ public class PedidoService {
 
         historicoRepository.save(historico);
 
-        // Publicar evento — Observer notifica cliente via WhatsApp/email (somente mudança de etapa)
+        // Publicar evento — Observer notifica o cliente por e-mail quando a etapa muda
         if (etapaMudou) {
             eventPublisher.publishEvent(new EtapaAvancadaEvent(pedido, request.getEtapa(), request.getStatus()));
         }

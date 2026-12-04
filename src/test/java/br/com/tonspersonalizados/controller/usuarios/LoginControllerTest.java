@@ -4,7 +4,9 @@ import br.com.tonspersonalizados.config.AutenticacaoFilter;
 import br.com.tonspersonalizados.config.SecurityConfiguracao;
 import br.com.tonspersonalizados.dto.usuarios.UsuarioTokenDto;
 import br.com.tonspersonalizados.exception.usuarios.UsuarioNaoEncontradoException;
-import br.com.tonspersonalizados.service.usuarios.AutenticacaoService;
+import br.com.tonspersonalizados.usecase.usuarios.EnviarEmailResetSenhaUseCase;
+import br.com.tonspersonalizados.usecase.usuarios.LoginUseCase;
+import br.com.tonspersonalizados.usecase.usuarios.ResetarSenhaUseCase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -38,13 +41,19 @@ class LoginControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private AutenticacaoService autenticacaoService;
+    private LoginUseCase loginUseCase;
+    @MockitoBean
+    private CacheManager cacheManager;
+    @MockitoBean
+    private EnviarEmailResetSenhaUseCase enviarEmailResetSenhaUseCase;
+    @MockitoBean
+    private ResetarSenhaUseCase resetarSenhaUseCase;
 
     @Test
     @DisplayName("POST /login deve retornar 200 com credenciais válidas")
     void deveLogar() throws Exception {
         // Arrange
-        when(autenticacaoService.login(any())).thenReturn(new UsuarioTokenDto());
+        when(loginUseCase.executar(any())).thenReturn(new UsuarioTokenDto());
         String body = "{\"email\":\"joao@email.com\",\"senha\":\"senha123\"}";
 
         // Act + Assert
@@ -68,7 +77,7 @@ class LoginControllerTest {
     void deveRetornar404NoReset() throws Exception {
         // Arrange
         doThrow(new UsuarioNaoEncontradoException("Usuário não encontrado."))
-                .when(autenticacaoService).resetarSenha(anyString(), anyString());
+                .when(resetarSenhaUseCase).executar(anyString(), anyString());
         String body = "{\"token\":\"abc\",\"novaSenha\":\"novaSenha123\"}";
 
         // Act + Assert

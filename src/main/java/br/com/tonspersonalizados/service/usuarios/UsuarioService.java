@@ -30,7 +30,6 @@ import br.com.tonspersonalizados.exception.usuarios.EnderecoNaoEncontradoExcepti
 import br.com.tonspersonalizados.exception.usuarios.UsuarioNaoEncontradoException;
 import br.com.tonspersonalizados.repository.usuarios.EnderecoRepository;
 import br.com.tonspersonalizados.repository.usuarios.UsuarioRepository;
-import br.com.tonspersonalizados.service.notificacoes.WhatsAppService;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -41,7 +40,6 @@ public class UsuarioService {
     private final AcessoService acessoService;
     private final EmpresaService empresaService;
     private final PasswordEncoder passwordEncoder;
-    private final WhatsAppService whatsAppService;
     private final CloudinaryService cloudinaryService;
     private final LogSistemaService logSistemaService;
 
@@ -54,7 +52,6 @@ public class UsuarioService {
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             EnderecoRepository enderecoRepository,
-            WhatsAppService whatsAppService,
             CloudinaryService cloudinaryService,
             @Lazy LogSistemaService logSistemaService) {
         this.acessoService = acessoService;
@@ -62,7 +59,6 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
         this.empresaService = empresaService;
         this.enderecoRepository = enderecoRepository;
-        this.whatsAppService = whatsAppService;
         this.cloudinaryService = cloudinaryService;
         this.logSistemaService = logSistemaService;
 
@@ -106,12 +102,6 @@ public class UsuarioService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado no sistema.");
             }
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dados inválidos. Verifique as informações e tente novamente.");
-        }
-
-        try {
-            whatsAppService.enviarTemplate("55" + usuario.getTelefone(), "confirmacao_cadastro", usuario.getNome());
-        } catch (Exception e) {
-            // Não impede o cadastro se o WhatsApp falhar
         }
 
         logSistemaService.registrar(

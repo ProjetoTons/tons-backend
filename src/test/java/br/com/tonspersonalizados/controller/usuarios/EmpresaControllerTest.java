@@ -4,7 +4,7 @@ import br.com.tonspersonalizados.dto.usuarios.EmpresaRequestDto;
 import br.com.tonspersonalizados.dto.usuarios.EnderecoRequestDto;
 import br.com.tonspersonalizados.entity.usuarios.Empresa;
 import br.com.tonspersonalizados.entity.usuarios.Endereco;
-import br.com.tonspersonalizados.service.usuarios.EmpresaService;
+import br.com.tonspersonalizados.usecase.usuarios.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,15 @@ import static org.mockito.Mockito.*;
 class EmpresaControllerTest {
 
     @Mock
-    private EmpresaService empresaService;
+    private CadastrarEmpresaUseCase cadastrarEmpresaUseCase;
+    @Mock private ListarEmpresasUseCase listarEmpresasUseCase;
+    @Mock private BuscarEmpresaPorCnpjUseCase buscarEmpresaPorCnpjUseCase;
+    @Mock private CadastrarEnderecoEmpresaUseCase cadastrarEnderecoEmpresaUseCase;
+    @Mock private BuscarEnderecoEmpresaUseCase buscarEnderecoEmpresaUseCase;
+    @Mock private AtualizarEnderecoEmpresaUseCase atualizarEnderecoEmpresaUseCase;
+    @Mock private DeletarEnderecoEmpresaUseCase deletarEnderecoEmpresaUseCase;
+    @Mock private AtualizarMetaSemanalUseCase atualizarMetaSemanalUseCase;
+    @Mock private BuscarMetaSemanalUseCase buscarMetaSemanalUseCase;
 
     @InjectMocks
     private EmpresaController controller;
@@ -60,13 +68,13 @@ class EmpresaControllerTest {
             EmpresaRequestDto dto = new EmpresaRequestDto();
             Empresa empresa = criarEmpresa();
 
-            when(empresaService.cadastrarEmpresa(dto)).thenReturn(empresa);
+            when(cadastrarEmpresaUseCase.executar(dto)).thenReturn(empresa);
 
             ResponseEntity<Empresa> resposta = controller.cadastrarEmpresa(dto);
 
             assertEquals(201, resposta.getStatusCode().value());
             assertEquals(empresa, resposta.getBody());
-            verify(empresaService).cadastrarEmpresa(dto);
+            verify(cadastrarEmpresaUseCase).executar(dto);
         }
     }
 
@@ -79,27 +87,27 @@ class EmpresaControllerTest {
         void deveListarEmpresasERetornar200() {
             List<Empresa> empresas = List.of(criarEmpresa());
 
-            when(empresaService.listarTodos()).thenReturn(empresas);
+            when(listarEmpresasUseCase.executar()).thenReturn(empresas);
 
             ResponseEntity<List<Empresa>> resposta = controller.listarTodos();
 
             assertEquals(200, resposta.getStatusCode().value());
             assertNotNull(resposta.getBody());
             assertEquals(1, resposta.getBody().size());
-            verify(empresaService).listarTodos();
+            verify(listarEmpresasUseCase).executar();
         }
 
         @Test
         @DisplayName("Deve retornar lista vazia quando não houver empresas")
         void deveRetornarListaVaziaQuandoNaoHouverEmpresas() {
-            when(empresaService.listarTodos()).thenReturn(List.of());
+            when(listarEmpresasUseCase.executar()).thenReturn(List.of());
 
             ResponseEntity<List<Empresa>> resposta = controller.listarTodos();
 
             assertEquals(200, resposta.getStatusCode().value());
             assertNotNull(resposta.getBody());
             assertTrue(resposta.getBody().isEmpty());
-            verify(empresaService).listarTodos();
+            verify(listarEmpresasUseCase).executar();
         }
     }
 
@@ -112,14 +120,14 @@ class EmpresaControllerTest {
         void deveBuscarEmpresaPorCnpjERetornar200() {
             Empresa empresa = criarEmpresa();
 
-            when(empresaService.buscarPorCnpj("12345678000199")).thenReturn(empresa);
+            when(buscarEmpresaPorCnpjUseCase.executar("12345678000199")).thenReturn(empresa);
 
             ResponseEntity<Empresa> resposta =
                     controller.buscarPorCnpj("12345678000199");
 
             assertEquals(200, resposta.getStatusCode().value());
             assertEquals(empresa, resposta.getBody());
-            verify(empresaService).buscarPorCnpj("12345678000199");
+            verify(buscarEmpresaPorCnpjUseCase).executar("12345678000199");
         }
     }
 
@@ -133,7 +141,7 @@ class EmpresaControllerTest {
             EnderecoRequestDto dto = new EnderecoRequestDto();
             Endereco endereco = criarEndereco();
 
-            when(empresaService.cadastrarEnderecoEmpresa(dto, 1L))
+            when(cadastrarEnderecoEmpresaUseCase.executar(dto, 1L))
                     .thenReturn(endereco);
 
             ResponseEntity<Endereco> resposta =
@@ -141,7 +149,7 @@ class EmpresaControllerTest {
 
             assertEquals(201, resposta.getStatusCode().value());
             assertEquals(endereco, resposta.getBody());
-            verify(empresaService).cadastrarEnderecoEmpresa(dto, 1L);
+            verify(cadastrarEnderecoEmpresaUseCase).executar(dto, 1L);
         }
 
         @Test
@@ -149,14 +157,14 @@ class EmpresaControllerTest {
         void deveBuscarEnderecoEmpresaERetornar200() {
             Endereco endereco = criarEndereco();
 
-            when(empresaService.buscarEndereco(1L)).thenReturn(endereco);
+            when(buscarEnderecoEmpresaUseCase.executar(1L)).thenReturn(endereco);
 
             ResponseEntity<Endereco> resposta =
                     controller.buscarEndereco(1L);
 
             assertEquals(200, resposta.getStatusCode().value());
             assertEquals(endereco, resposta.getBody());
-            verify(empresaService).buscarEndereco(1L);
+            verify(buscarEnderecoEmpresaUseCase).executar(1L);
         }
 
         @Test
@@ -165,7 +173,7 @@ class EmpresaControllerTest {
             EnderecoRequestDto dto = new EnderecoRequestDto();
             Endereco endereco = criarEndereco();
 
-            when(empresaService.atualizarEndereco(dto, 1L))
+            when(atualizarEnderecoEmpresaUseCase.executar(dto, 1L))
                     .thenReturn(endereco);
 
             ResponseEntity<Endereco> resposta =
@@ -173,20 +181,20 @@ class EmpresaControllerTest {
 
             assertEquals(200, resposta.getStatusCode().value());
             assertEquals(endereco, resposta.getBody());
-            verify(empresaService).atualizarEndereco(dto, 1L);
+            verify(atualizarEnderecoEmpresaUseCase).executar(dto, 1L);
         }
 
         @Test
         @DisplayName("Deve deletar endereço da empresa e retornar 204")
         void deveDeletarEnderecoEmpresaERetornar204() {
-            doNothing().when(empresaService).deletarEndereco(1L);
+            doNothing().when(deletarEnderecoEmpresaUseCase).executar(1L);
 
             ResponseEntity<Void> resposta =
                     controller.deletarEndereco(1L);
 
             assertEquals(204, resposta.getStatusCode().value());
             assertNull(resposta.getBody());
-            verify(empresaService).deletarEndereco(1L);
+            verify(deletarEnderecoEmpresaUseCase).executar(1L);
         }
     }
 
@@ -203,7 +211,7 @@ class EmpresaControllerTest {
             Map<String, BigDecimal> body =
                     Map.of("metaSemanal", new BigDecimal("2000.00"));
 
-            when(empresaService.atualizarMetaSemanalGrafica(new BigDecimal("2000.00")))
+            when(atualizarMetaSemanalUseCase.executar(new BigDecimal("2000.00")))
                     .thenReturn(empresa);
 
             ResponseEntity<Map<String, BigDecimal>> resposta =
@@ -213,8 +221,7 @@ class EmpresaControllerTest {
             assertNotNull(resposta.getBody());
             assertEquals(new BigDecimal("2000.00"), resposta.getBody().get("metaSemanal"));
 
-            verify(empresaService)
-                    .atualizarMetaSemanalGrafica(new BigDecimal("2000.00"));
+            verify(atualizarMetaSemanalUseCase).executar(new BigDecimal("2000.00"));
         }
 
         @Test
@@ -222,7 +229,7 @@ class EmpresaControllerTest {
         void deveBuscarMetaSemanalERetornar200() {
             Empresa empresa = criarEmpresa();
 
-            when(empresaService.buscarGrafica()).thenReturn(empresa);
+            when(buscarMetaSemanalUseCase.executar()).thenReturn(empresa);
 
             ResponseEntity<Map<String, BigDecimal>> resposta =
                     controller.buscarMetaSemanal();
@@ -231,7 +238,7 @@ class EmpresaControllerTest {
             assertNotNull(resposta.getBody());
             assertEquals(new BigDecimal("1500.00"), resposta.getBody().get("metaSemanal"));
 
-            verify(empresaService).buscarGrafica();
+            verify(buscarMetaSemanalUseCase).executar();
         }
     }
 }

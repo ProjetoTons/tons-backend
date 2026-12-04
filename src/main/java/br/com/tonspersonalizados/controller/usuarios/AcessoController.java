@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.tonspersonalizados.entity.usuarios.Acesso;
-import br.com.tonspersonalizados.service.usuarios.AcessoService;
+import br.com.tonspersonalizados.usecase.usuarios.ListarAcessosUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -20,10 +20,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Acessos")
 public class AcessoController {
 
-    private final AcessoService acessoService;
+    private final ListarAcessosUseCase listarAcessosUseCase;
 
-    public AcessoController(AcessoService acessoService) {
-        this.acessoService = acessoService;
+    public AcessoController(ListarAcessosUseCase listarAcessosUseCase) {
+        this.listarAcessosUseCase = listarAcessosUseCase;
     }
 
     @Operation(summary = "Listar todos os acessos", description = "Retorna a lista de todos os papéis (roles) cadastrados.")
@@ -34,6 +34,6 @@ public class AcessoController {
     @GetMapping
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<List<Acesso>> listarTodos() {
-        return ResponseEntity.ok(acessoService.listarTodos());
+        return ResponseEntity.ok(listarAcessosUseCase.executar());
     }
 }

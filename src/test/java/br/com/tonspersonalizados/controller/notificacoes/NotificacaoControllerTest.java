@@ -1,7 +1,7 @@
 package br.com.tonspersonalizados.controller.notificacoes;
 
 import br.com.tonspersonalizados.dto.notificacoes.NotificacaoDto;
-import br.com.tonspersonalizados.service.notificacoes.NotificacaoService;
+import br.com.tonspersonalizados.usecase.notificacoes.EnviarEmailNotificacaoUseCase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
 class NotificacaoControllerTest {
 
     @Mock
-    private NotificacaoService service;
+    private EnviarEmailNotificacaoUseCase enviarEmailNotificacaoUseCase;
 
     @InjectMocks
     private NotificacaoController controller;
@@ -32,14 +32,14 @@ class NotificacaoControllerTest {
         void deveRetornarOkQuandoSolicitacaoForEnfileirada() {
             NotificacaoDto dto = new NotificacaoDto();
 
-            doNothing().when(service).enviarEmail(dto);
+            doNothing().when(enviarEmailNotificacaoUseCase).executar(dto);
 
             ResponseEntity<String> resposta = controller.enviarEmail(dto);
 
             assertEquals(200, resposta.getStatusCode().value());
             assertEquals("Solicitação de envio de e-mail enfileirada.", resposta.getBody());
 
-            verify(service).enviarEmail(dto);
+            verify(enviarEmailNotificacaoUseCase).executar(dto);
         }
 
         @Test
@@ -48,15 +48,15 @@ class NotificacaoControllerTest {
             NotificacaoDto dto = new NotificacaoDto();
 
             doThrow(new RuntimeException("SMTP indisponível"))
-                    .when(service)
-                    .enviarEmail(dto);
+                    .when(enviarEmailNotificacaoUseCase)
+                    .executar(dto);
 
             ResponseEntity<String> resposta = controller.enviarEmail(dto);
 
             assertEquals(500, resposta.getStatusCode().value());
             assertEquals("Nao foi possivel enviar o e-mail", resposta.getBody());
 
-            verify(service).enviarEmail(dto);
+            verify(enviarEmailNotificacaoUseCase).executar(dto);
         }
     }
 }

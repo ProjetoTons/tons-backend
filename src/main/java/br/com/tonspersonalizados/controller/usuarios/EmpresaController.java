@@ -19,7 +19,7 @@ import br.com.tonspersonalizados.dto.usuarios.EmpresaRequestDto;
 import br.com.tonspersonalizados.dto.usuarios.EnderecoRequestDto;
 import br.com.tonspersonalizados.entity.usuarios.Empresa;
 import br.com.tonspersonalizados.entity.usuarios.Endereco;
-import br.com.tonspersonalizados.service.usuarios.EmpresaService;
+import br.com.tonspersonalizados.usecase.usuarios.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -32,10 +32,34 @@ import jakarta.validation.Valid;
 @Tag(name = "Empresas")
 public class EmpresaController {
 
-    private final EmpresaService empresaService;
+    private final CadastrarEmpresaUseCase cadastrarEmpresaUseCase;
+    private final ListarEmpresasUseCase listarEmpresasUseCase;
+    private final BuscarEmpresaPorCnpjUseCase buscarEmpresaPorCnpjUseCase;
+    private final CadastrarEnderecoEmpresaUseCase cadastrarEnderecoEmpresaUseCase;
+    private final BuscarEnderecoEmpresaUseCase buscarEnderecoEmpresaUseCase;
+    private final AtualizarEnderecoEmpresaUseCase atualizarEnderecoEmpresaUseCase;
+    private final DeletarEnderecoEmpresaUseCase deletarEnderecoEmpresaUseCase;
+    private final AtualizarMetaSemanalUseCase atualizarMetaSemanalUseCase;
+    private final BuscarMetaSemanalUseCase buscarMetaSemanalUseCase;
 
-    public EmpresaController(EmpresaService empresaService) {
-        this.empresaService = empresaService;
+    public EmpresaController(CadastrarEmpresaUseCase cadastrarEmpresaUseCase,
+            ListarEmpresasUseCase listarEmpresasUseCase,
+            BuscarEmpresaPorCnpjUseCase buscarEmpresaPorCnpjUseCase,
+            CadastrarEnderecoEmpresaUseCase cadastrarEnderecoEmpresaUseCase,
+            BuscarEnderecoEmpresaUseCase buscarEnderecoEmpresaUseCase,
+            AtualizarEnderecoEmpresaUseCase atualizarEnderecoEmpresaUseCase,
+            DeletarEnderecoEmpresaUseCase deletarEnderecoEmpresaUseCase,
+            AtualizarMetaSemanalUseCase atualizarMetaSemanalUseCase,
+            BuscarMetaSemanalUseCase buscarMetaSemanalUseCase) {
+        this.cadastrarEmpresaUseCase = cadastrarEmpresaUseCase;
+        this.listarEmpresasUseCase = listarEmpresasUseCase;
+        this.buscarEmpresaPorCnpjUseCase = buscarEmpresaPorCnpjUseCase;
+        this.cadastrarEnderecoEmpresaUseCase = cadastrarEnderecoEmpresaUseCase;
+        this.buscarEnderecoEmpresaUseCase = buscarEnderecoEmpresaUseCase;
+        this.atualizarEnderecoEmpresaUseCase = atualizarEnderecoEmpresaUseCase;
+        this.deletarEnderecoEmpresaUseCase = deletarEnderecoEmpresaUseCase;
+        this.atualizarMetaSemanalUseCase = atualizarMetaSemanalUseCase;
+        this.buscarMetaSemanalUseCase = buscarMetaSemanalUseCase;
     }
 
     @Operation(summary = "Cadastrar uma nova empresa", description = "Realiza o cadastro de uma nova empresa no sistema.")
@@ -48,7 +72,7 @@ public class EmpresaController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Empresa> cadastrarEmpresa(@RequestBody @Valid EmpresaRequestDto dto) {
 
-        return ResponseEntity.status(201).body(empresaService.cadastrarEmpresa(dto));
+        return ResponseEntity.status(201).body(cadastrarEmpresaUseCase.executar(dto));
     }
 
     @Operation(summary = "Listar todas as empresas", description = "Retorna uma lista com todas as empresas cadastradas.")
@@ -59,7 +83,7 @@ public class EmpresaController {
     @GetMapping
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<List<Empresa>> listarTodos() {
-        return ResponseEntity.ok(empresaService.listarTodos());
+        return ResponseEntity.ok(listarEmpresasUseCase.executar());
     }
 
     @Operation(summary = "Buscar empresa por CNPJ", description = "Recupera os dados de uma empresa pelo CNPJ. Requer autenticação.")
@@ -71,7 +95,7 @@ public class EmpresaController {
     @GetMapping("/cnpj/{cnpj}")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Empresa> buscarPorCnpj(@PathVariable String cnpj) {
-        return ResponseEntity.ok(empresaService.buscarPorCnpj(cnpj));
+        return ResponseEntity.ok(buscarEmpresaPorCnpjUseCase.executar(cnpj));
     }
 
     @Operation(summary = "Cadastrar endereço da empresa", description = "Cadastra um novo endereço associado a uma empresa específica. Requer autenticação.")
@@ -85,7 +109,7 @@ public class EmpresaController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Endereco> cadastrarEnderecoEmpresa(@RequestBody @Valid EnderecoRequestDto enderecoDto, @PathVariable Long id) {
 
-        return ResponseEntity.status(201).body(empresaService.cadastrarEnderecoEmpresa(enderecoDto, id));
+        return ResponseEntity.status(201).body(cadastrarEnderecoEmpresaUseCase.executar(enderecoDto, id));
     }
 
     @Operation(summary = "Buscar endereço da empresa", description = "Recupera o endereço cadastrado para o ID da empresa fornecido. Requer autenticação.")
@@ -98,7 +122,7 @@ public class EmpresaController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Endereco> buscarEndereco(@PathVariable Long id) {
 
-        return ResponseEntity.status(200).body(empresaService.buscarEndereco(id));
+        return ResponseEntity.status(200).body(buscarEnderecoEmpresaUseCase.executar(id));
 
     }
 
@@ -113,7 +137,7 @@ public class EmpresaController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Endereco> atualizarEndereco(@RequestBody @Valid EnderecoRequestDto enderecoDto, @PathVariable Long id) {
 
-        return ResponseEntity.status(200).body(empresaService.atualizarEndereco(enderecoDto, id));
+        return ResponseEntity.status(200).body(atualizarEnderecoEmpresaUseCase.executar(enderecoDto, id));
     }
 
 
@@ -127,7 +151,7 @@ public class EmpresaController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Void> deletarEndereco(@PathVariable Long id) {
 
-        empresaService.deletarEndereco(id);
+        deletarEnderecoEmpresaUseCase.executar(id);
 
         return ResponseEntity.status(204).build();
     }
@@ -142,7 +166,7 @@ public class EmpresaController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Map<String, BigDecimal>> atualizarMetaSemanal(@RequestBody Map<String, BigDecimal> body) {
         BigDecimal novoValor = body.get("metaSemanal");
-        Empresa empresa = empresaService.atualizarMetaSemanalGrafica(novoValor);
+        Empresa empresa = atualizarMetaSemanalUseCase.executar(novoValor);
         return ResponseEntity.ok(Map.of("metaSemanal", empresa.getMetaSemanal()));
     }
 
@@ -154,7 +178,7 @@ public class EmpresaController {
     @GetMapping("/meta-semanal")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Map<String, BigDecimal>> buscarMetaSemanal() {
-        Empresa empresa = empresaService.buscarGrafica();
+        Empresa empresa = buscarMetaSemanalUseCase.executar();
         return ResponseEntity.ok(Map.of("metaSemanal", empresa.getMetaSemanal()));
     }
 }

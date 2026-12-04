@@ -6,9 +6,7 @@ import br.com.tonspersonalizados.entity.usuarios.Empresa;
 import br.com.tonspersonalizados.entity.usuarios.Endereco;
 import br.com.tonspersonalizados.entity.usuarios.Login;
 import br.com.tonspersonalizados.entity.usuarios.Usuario;
-import br.com.tonspersonalizados.service.usuarios.AutenticacaoService;
-import br.com.tonspersonalizados.service.usuarios.EmpresaService;
-import br.com.tonspersonalizados.service.usuarios.UsuarioService;
+import br.com.tonspersonalizados.usecase.usuarios.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -28,12 +26,49 @@ import java.util.List;
 //@CrossOrigin(origins = "*")
 public class UsuarioController {
 
-    private final UsuarioService usuarioService;
-    private final AutenticacaoService autenticacaoService;
+    private final CadastrarUsuarioUseCase cadastrarUsuarioUseCase;
+    private final BuscarUsuarioPorCpfUseCase buscarUsuarioPorCpfUseCase;
+    private final BuscarUsuarioPorIdUseCase buscarUsuarioPorIdUseCase;
+    private final CadastrarFuncionarioUseCase cadastrarFuncionarioUseCase;
+    private final ListarFuncionariosUseCase listarFuncionariosUseCase;
+    private final ListarClientesUseCase listarClientesUseCase;
+    private final AtualizarUsuarioUseCase atualizarUsuarioUseCase;
+    private final AlterarSenhaUseCase alterarSenhaUseCase;
+    private final AtualizarFuncionarioUseCase atualizarFuncionarioUseCase;
+    private final DeletarUsuarioUseCase deletarUsuarioUseCase;
+    private final CadastrarEnderecoUsuarioUseCase cadastrarEnderecoUsuarioUseCase;
+    private final BuscarEnderecoUsuarioUseCase buscarEnderecoUsuarioUseCase;
+    private final AtualizarEnderecoUsuarioUseCase atualizarEnderecoUsuarioUseCase;
+    private final DeletarEnderecoUsuarioUseCase deletarEnderecoUsuarioUseCase;
 
-    public UsuarioController(UsuarioService usuarioService, AutenticacaoService autenticacaoService) {
-        this.usuarioService = usuarioService;
-        this.autenticacaoService = autenticacaoService;
+    public UsuarioController(CadastrarUsuarioUseCase cadastrarUsuarioUseCase,
+            BuscarUsuarioPorCpfUseCase buscarUsuarioPorCpfUseCase,
+            BuscarUsuarioPorIdUseCase buscarUsuarioPorIdUseCase,
+            CadastrarFuncionarioUseCase cadastrarFuncionarioUseCase,
+            ListarFuncionariosUseCase listarFuncionariosUseCase,
+            ListarClientesUseCase listarClientesUseCase,
+            AtualizarUsuarioUseCase atualizarUsuarioUseCase,
+            AlterarSenhaUseCase alterarSenhaUseCase,
+            AtualizarFuncionarioUseCase atualizarFuncionarioUseCase,
+            DeletarUsuarioUseCase deletarUsuarioUseCase,
+            CadastrarEnderecoUsuarioUseCase cadastrarEnderecoUsuarioUseCase,
+            BuscarEnderecoUsuarioUseCase buscarEnderecoUsuarioUseCase,
+            AtualizarEnderecoUsuarioUseCase atualizarEnderecoUsuarioUseCase,
+            DeletarEnderecoUsuarioUseCase deletarEnderecoUsuarioUseCase) {
+        this.cadastrarUsuarioUseCase = cadastrarUsuarioUseCase;
+        this.buscarUsuarioPorCpfUseCase = buscarUsuarioPorCpfUseCase;
+        this.buscarUsuarioPorIdUseCase = buscarUsuarioPorIdUseCase;
+        this.cadastrarFuncionarioUseCase = cadastrarFuncionarioUseCase;
+        this.listarFuncionariosUseCase = listarFuncionariosUseCase;
+        this.listarClientesUseCase = listarClientesUseCase;
+        this.atualizarUsuarioUseCase = atualizarUsuarioUseCase;
+        this.alterarSenhaUseCase = alterarSenhaUseCase;
+        this.atualizarFuncionarioUseCase = atualizarFuncionarioUseCase;
+        this.deletarUsuarioUseCase = deletarUsuarioUseCase;
+        this.cadastrarEnderecoUsuarioUseCase = cadastrarEnderecoUsuarioUseCase;
+        this.buscarEnderecoUsuarioUseCase = buscarEnderecoUsuarioUseCase;
+        this.atualizarEnderecoUsuarioUseCase = atualizarEnderecoUsuarioUseCase;
+        this.deletarEnderecoUsuarioUseCase = deletarEnderecoUsuarioUseCase;
     }
 
     @Operation(summary = "Cadastrar um novo usuário", description = "Realiza o cadastro de um novo usuário comum no sistema.")
@@ -43,7 +78,7 @@ public class UsuarioController {
     })
     @PostMapping
     public ResponseEntity<String> cadastrar(@RequestBody @Valid UsuarioRequestDto dto) {
-        usuarioService.cadastrar(dto);
+        cadastrarUsuarioUseCase.executar(dto);
 
         return ResponseEntity.status(201).body("Usuário cadastrado com sucesso!");
     }
@@ -57,7 +92,7 @@ public class UsuarioController {
     @GetMapping("/cpf/{cpf}")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<UsuarioResponseDto> buscarPorCpf(@PathVariable String cpf) {
-        return ResponseEntity.ok(usuarioService.buscarPorCpf(cpf));
+        return ResponseEntity.ok(buscarUsuarioPorCpfUseCase.executar(cpf));
     }
 
     @Operation(summary = "Buscar usuário por ID", description = "Recupera os dados completos do usuário logado pelo ID. Requer autenticação.")
@@ -69,7 +104,7 @@ public class UsuarioController {
     @GetMapping("/{id}")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<UsuarioResponseDto> buscarPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.buscarPorIdDto(id));
+        return ResponseEntity.ok(buscarUsuarioPorIdUseCase.executar(id));
     }
 
     @Operation(summary = "Cadastrar um funcionário", description = "Realiza o cadastro de um novo funcionário. Requer autenticação e permissões específicas.")
@@ -81,7 +116,7 @@ public class UsuarioController {
     @PostMapping("/funcionario")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<String> cadastrarFuncionario(@RequestBody @Valid FuncionarioRequestDto dto) {
-        usuarioService.cadastrarFuncionario(dto);
+        cadastrarFuncionarioUseCase.executar(dto);
 
         return ResponseEntity.status(201).body("Funcionário cadastrado com sucesso!");
     }
@@ -95,7 +130,7 @@ public class UsuarioController {
     @GetMapping("funcionario")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<List<FuncionarioResponseDto>> buscarTodosFuncionarios(){
-        return ResponseEntity.ok(usuarioService.listarFuncionarios());
+        return ResponseEntity.ok(listarFuncionariosUseCase.executar());
     }
 
     @Operation(summary = "Buscar clientes", description = "Recupera todos os clientes ativos (não funcionários). Requer autenticação.")
@@ -106,7 +141,7 @@ public class UsuarioController {
     @GetMapping("clientes")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<List<ClienteResponseDto>> buscarTodosClientes() {
-        return ResponseEntity.ok(usuarioService.listarClientes());
+        return ResponseEntity.ok(listarClientesUseCase.executar());
     }
 
     @Operation(summary = "Atualizar usuário", description = "Atualiza os dados de um usuário existente. Requer autenticação.")
@@ -119,7 +154,7 @@ public class UsuarioController {
     @PutMapping("/{id}")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<String> atualizar(@PathVariable Long id, @RequestBody @Valid UsuarioAtualizarRequestDto usuario) {
-        usuarioService.atualizar(id, usuario);
+        atualizarUsuarioUseCase.executar(id, usuario);
 
         return ResponseEntity.ok("Usuário atualizado com sucesso!");
     }
@@ -133,7 +168,7 @@ public class UsuarioController {
     @PatchMapping("/{id}/senha")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Void> alterarSenha(@PathVariable Long id, @RequestBody @Valid AlterarSenhaRequestDto dto) {
-        autenticacaoService.alterarSenha(id, dto.getSenhaAtual(), dto.getNovaSenha());
+        alterarSenhaUseCase.executar(id, dto.getSenhaAtual(), dto.getNovaSenha());
         return ResponseEntity.noContent().build();
     }
 
@@ -147,7 +182,7 @@ public class UsuarioController {
     @PutMapping("funcionario/{id}")
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<String> atualizarFuncionario(@PathVariable Long id, @RequestBody @Valid FuncionarioAtualizarRequestDto funcionario) {
-        usuarioService.atualizarFuncionario(id, funcionario);
+        atualizarFuncionarioUseCase.executar(id, funcionario);
 
         return ResponseEntity.ok("Funcionário atualizado com sucesso.");
     }
@@ -162,7 +197,7 @@ public class UsuarioController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<String> deletar(@PathVariable Long id) {
 
-        usuarioService.deletar(id);
+        deletarUsuarioUseCase.executar(id);
 
         return ResponseEntity.ok("Usuário deletado com sucesso!");
     }
@@ -179,7 +214,7 @@ public class UsuarioController {
     public ResponseEntity<Endereco> cadastrarEndereco(@RequestBody @Valid EnderecoRequestDto enderecoDto, @PathVariable Long id) {
 
 
-        return ResponseEntity.status(201).body(usuarioService.cadastrarEnderecoUsuario(enderecoDto, id));
+        return ResponseEntity.status(201).body(cadastrarEnderecoUsuarioUseCase.executar(enderecoDto, id));
 
     }
 
@@ -193,7 +228,7 @@ public class UsuarioController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Endereco> buscarEndereco(@PathVariable Long id) {
 
-        return ResponseEntity.status(200).body(usuarioService.buscarEndereco(id));
+        return ResponseEntity.status(200).body(buscarEnderecoUsuarioUseCase.executar(id));
 
     }
 
@@ -208,7 +243,7 @@ public class UsuarioController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Endereco> atualizarEndereco(@RequestBody @Valid EnderecoRequestDto enderecoDto, @PathVariable Long id) {
 
-        return ResponseEntity.status(200).body(usuarioService.atualizarEndereco(enderecoDto, id));
+        return ResponseEntity.status(200).body(atualizarEnderecoUsuarioUseCase.executar(enderecoDto, id));
     }
 
 
@@ -222,7 +257,7 @@ public class UsuarioController {
     @SecurityRequirement(name = "Bearer")
     public ResponseEntity<Void> deletarEndereco(@PathVariable Long id) {
 
-        usuarioService.deletarEndereco(id);
+        deletarEnderecoUsuarioUseCase.executar(id);
 
         return ResponseEntity.status(204).build();
     }
