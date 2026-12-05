@@ -11,21 +11,17 @@ import br.com.tonspersonalizados.dto.notificacoes.NotificacaoDto;
 import br.com.tonspersonalizados.entity.pedidos.Pedido;
 import br.com.tonspersonalizados.entity.usuarios.Usuario;
 import br.com.tonspersonalizados.service.notificacoes.NotificacaoService;
-import br.com.tonspersonalizados.service.notificacoes.WhatsAppService;
 
 @Component
 public class PedidoNotificacaoListener {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PedidoNotificacaoListener.class);
 
-    private final WhatsAppService whatsAppService;
     private final NotificacaoService notificacaoService;
     private final String frontendBaseUrl;
 
-    public PedidoNotificacaoListener(WhatsAppService whatsAppService,
-                                     NotificacaoService notificacaoService,
+    public PedidoNotificacaoListener(NotificacaoService notificacaoService,
                                      @Value("${frontend.base-url}") String frontendBaseUrl) {
-        this.whatsAppService = whatsAppService;
         this.notificacaoService = notificacaoService;
         this.frontendBaseUrl = frontendBaseUrl;
     }
@@ -41,15 +37,6 @@ public class PedidoNotificacaoListener {
                 + " avançou para: " + event.getEtapa() + ". Acompanhe pelo nosso sistema em: "
                 + frontendBaseUrl + "/meus-pedidos";
 
-        // WhatsApp
-        try {
-            if (cliente.getTelefone() != null) {
-                whatsAppService.enviarMensagem(cliente.getTelefone(), mensagem);
-            }
-        } catch (Exception e) {
-            LOGGER.error("Falha ao enfileirar notificação de e-mail do pedido {}", numPedido, e);
-        }
-
         // Email
         try {
             if (cliente.getLogin() != null && cliente.getLogin().getEmail() != null) {
@@ -60,7 +47,7 @@ public class PedidoNotificacaoListener {
                 notificacaoService.enviarEmail(email);
             }
         } catch (Exception e) {
-            // Log do erro mas não interrompe o fluxo
+            LOGGER.error("Falha ao enviar e-mail de atualização do pedido {}", numPedido, e);
         }
     }
 }

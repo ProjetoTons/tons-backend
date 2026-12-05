@@ -11,7 +11,6 @@ import br.com.tonspersonalizados.exception.usuarios.EnderecoNaoEncontradoExcepti
 import br.com.tonspersonalizados.exception.usuarios.UsuarioNaoEncontradoException;
 import br.com.tonspersonalizados.repository.usuarios.EnderecoRepository;
 import br.com.tonspersonalizados.repository.usuarios.UsuarioRepository;
-import br.com.tonspersonalizados.service.notificacoes.WhatsAppService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -56,7 +55,6 @@ class UsuarioServiceTest {
     @Mock private AcessoService acessoService;
     @Mock private EmpresaService empresaService;
     @Mock private PasswordEncoder passwordEncoder;
-    @Mock private WhatsAppService whatsAppService;
     @Mock private CloudinaryService cloudinaryService;
     @Mock private br.com.tonspersonalizados.service.LogSistemaService logSistemaService;
 
@@ -109,7 +107,7 @@ class UsuarioServiceTest {
         }
 
         @Test
-        @DisplayName("Deve cadastrar usuário, vincular empresa e notificar quando e-mail é novo")
+        @DisplayName("Deve cadastrar usuário e vincular empresa quando o e-mail é novo")
         void deveCadastrarComSucesso() {
             // Arrange
             when(empresaService.buscarPorId(10L)).thenReturn(new Empresa());
@@ -124,7 +122,6 @@ class UsuarioServiceTest {
             verify(usuarioRepository).save(captor.capture());
             assertFalse(captor.getValue().getFuncionario());
             assertNotNull(captor.getValue().getEmpresa());
-            verify(whatsAppService).enviarTemplate(anyString(), anyString(), anyString());
         }
 
         @Test

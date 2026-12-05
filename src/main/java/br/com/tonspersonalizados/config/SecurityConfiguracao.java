@@ -56,7 +56,6 @@ public class SecurityConfiguracao {
             "/notificacao/**",
             "/produtos",
             "/categorias",
-            "/whatsapp/**",
             "/h2-console/**",
             "/login",
             "/login/reset-senha",
