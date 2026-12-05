@@ -101,8 +101,9 @@ class PedidoControllerTest {
     @Test
     @DisplayName("GET /pedidos deve retornar página e aceitar filtros")
     void deveListarTodos() throws Exception {
+        autenticarComo("Design");
         when(pedidoService.listarTodos(any(Pageable.class), nullable(String.class), nullable(String.class),
-                nullable(String.class), nullable(Long.class), eq(false)))
+                nullable(String.class), nullable(Long.class), eq(false), eq(List.of("design")), eq(false)))
                 .thenReturn(Page.empty(org.springframework.data.domain.PageRequest.of(1, 5)));
 
         mockMvc.perform(get("/pedidos")
@@ -121,7 +122,50 @@ class PedidoControllerTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.totalPages").value(0));
 
         verify(pedidoService).listarTodos(any(Pageable.class), eq("Finalizados"), eq("Concluído"),
-                eq("pedido"), eq(12L), eq(false));
+                eq("pedido"), eq(12L), eq(false), eq(List.of("design")), eq(false));
+    }
+
+    @Test
+    @DisplayName("GET /pedidos deve negar usuário sem role mapeada")
+    void deveNegarListagemSemRoleMapeada() throws Exception {
+        autenticarComo("Cliente");
+
+        mockMvc.perform(get("/pedidos"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(pedidoService);
+    }
+
+    @Test
+    @DisplayName("GET /pedidos deve filtrar pela etapa Finalizados")
+    void devePermitirListagemParaRoleFinalizados() throws Exception {
+        autenticarComo("Finalizados");
+        when(pedidoService.listarTodos(any(Pageable.class), nullable(String.class), nullable(String.class),
+                nullable(String.class), nullable(Long.class), eq(false), eq(List.of("finalizados")), eq(false)))
+                .thenReturn(Page.empty());
+
+        mockMvc.perform(get("/pedidos"))
+                .andExpect(status().isOk());
+
+        verify(pedidoService).listarTodos(any(Pageable.class), nullable(String.class), nullable(String.class),
+                nullable(String.class), nullable(Long.class), eq(false), eq(List.of("finalizados")), eq(false));
+    }
+
+    @Test
+    @DisplayName("GET /pedidos deve permitir todas as etapas para Adm")
+    void deveListarTodasEtapasParaAdm() throws Exception {
+        autenticarComo("Adm");
+        when(pedidoService.listarTodos(any(Pageable.class), nullable(String.class), nullable(String.class),
+                nullable(String.class), nullable(Long.class), eq(false), eq(List.of(
+                        "design", "produção", "embalagem", "logística", "finalizados")), eq(true)))
+                .thenReturn(Page.empty());
+
+        mockMvc.perform(get("/pedidos"))
+                .andExpect(status().isOk());
+
+        verify(pedidoService).listarTodos(any(Pageable.class), nullable(String.class), nullable(String.class),
+                nullable(String.class), nullable(Long.class), eq(false), eq(List.of(
+                        "design", "produção", "embalagem", "logística", "finalizados")), eq(true));
     }
 
     @Test

@@ -23,6 +23,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
             AND (:responsavelId IS NULL OR responsavel.id = :responsavelId) \
             AND (:somenteAtivos = false OR :etapa IS NOT NULL OR p.etapaPedido IS NULL \
             OR LOWER(p.etapaPedido) NOT IN ('finalizado', 'finalizados', 'cancelado')) \
+            AND (:todasEtapas = true OR LOWER(p.etapaPedido) IN :etapasPermitidas) \
             AND (:busca IS NULL \
             OR LOWER(COALESCE(p.numPedido, '')) LIKE LOWER(CONCAT('%', :busca, '%')) \
             OR LOWER(COALESCE(cliente.nome, '')) LIKE LOWER(CONCAT('%', :busca, '%')) \
@@ -38,6 +39,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
                     AND (:responsavelId IS NULL OR responsavel.id = :responsavelId) \
                     AND (:somenteAtivos = false OR :etapa IS NOT NULL OR p.etapaPedido IS NULL \
                     OR LOWER(p.etapaPedido) NOT IN ('finalizado', 'finalizados', 'cancelado')) \
+                    AND (:todasEtapas = true OR LOWER(p.etapaPedido) IN :etapasPermitidas) \
                     AND (:busca IS NULL \
                     OR LOWER(COALESCE(p.numPedido, '')) LIKE LOWER(CONCAT('%', :busca, '%')) \
                     OR LOWER(COALESCE(cliente.nome, '')) LIKE LOWER(CONCAT('%', :busca, '%')) \
@@ -49,6 +51,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
             @Param("busca") String busca,
             @Param("responsavelId") Long responsavelId,
             @Param("somenteAtivos") boolean somenteAtivos,
+            @Param("etapasPermitidas") List<String> etapasPermitidas,
+            @Param("todasEtapas") boolean todasEtapas,
             Pageable pageable);
 
     // Listar pedidos ordenados por data (mais recente primeiro)

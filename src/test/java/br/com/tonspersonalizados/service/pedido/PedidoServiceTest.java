@@ -146,21 +146,24 @@ class PedidoServiceTest {
             Pedido pedido = new Pedido();
             pedido.setId(1);
             when(pedidoRepository.buscarPedidos(
-                    eq("Finalizados"), eq("Concluído"), eq("cliente"), eq(7L), eq(true), any(Pageable.class)))
+                    eq("Finalizados"), eq("Concluído"), eq("cliente"), eq(7L), eq(true),
+                    eq(List.of("design")), eq(false), any(Pageable.class)))
                     .thenAnswer(invocation -> {
-                        Pageable pageable = invocation.getArgument(5);
+                        Pageable pageable = invocation.getArgument(7);
                         return new PageImpl<>(List.of(pedido), pageable, 1);
                     });
             when(itemPedidoRepository.findByPedidoId(1)).thenReturn(List.of());
 
             var resultado = pedidoService.listarTodos(
-                    PageRequest.of(0, 10), "Finalizados", "Concluído", " cliente ", 7L, true);
+                    PageRequest.of(0, 10), "Finalizados", "Concluído", " cliente ", 7L, true,
+                    List.of("design"), false);
 
             assertEquals(1, resultado.getTotalElements());
             assertEquals(1, resultado.getContent().size());
             var ordem = org.mockito.ArgumentCaptor.forClass(Pageable.class);
             verify(pedidoRepository).buscarPedidos(
-                    eq("Finalizados"), eq("Concluído"), eq("cliente"), eq(7L), eq(true), ordem.capture());
+                    eq("Finalizados"), eq("Concluído"), eq("cliente"), eq(7L), eq(true),
+                    eq(List.of("design")), eq(false), ordem.capture());
             assertEquals(List.of("dataPedido", "id"), ordem.getValue().getSort().stream()
                     .map(order -> order.getProperty()).toList());
             assertEquals(List.of(org.springframework.data.domain.Sort.Direction.DESC,
@@ -172,16 +175,18 @@ class PedidoServiceTest {
         @DisplayName("Deve mapear ordenação por data de finalização e preservar a página")
         void deveMapearOrdenacaoEPaginacao() {
             when(pedidoRepository.buscarPedidos(
-                    eq(null), eq(null), eq(null), eq(null), eq(false), any(Pageable.class)))
+                    eq(null), eq(null), eq(null), eq(null), eq(false),
+                    eq(List.of("design")), eq(false), any(Pageable.class)))
                     .thenAnswer(invocation ->
-                            new PageImpl<>(List.of(), invocation.getArgument(5), 0));
+                            new PageImpl<>(List.of(), invocation.getArgument(7), 0));
 
             Pageable solicitada = PageRequest.of(2, 5, Sort.by(Sort.Order.desc("dataFinalizacao")));
-            pedidoService.listarTodos(solicitada, null, null, null, null, false);
+            pedidoService.listarTodos(solicitada, null, null, null, null, false, List.of("design"), false);
 
             var pageable = org.mockito.ArgumentCaptor.forClass(Pageable.class);
             verify(pedidoRepository).buscarPedidos(
-                    eq(null), eq(null), eq(null), eq(null), eq(false), pageable.capture());
+                    eq(null), eq(null), eq(null), eq(null), eq(false),
+                    eq(List.of("design")), eq(false), pageable.capture());
             assertEquals(2, pageable.getValue().getPageNumber());
             assertEquals(5, pageable.getValue().getPageSize());
             assertEquals(List.of("dataFinalizacao", "id"), pageable.getValue().getSort().stream()

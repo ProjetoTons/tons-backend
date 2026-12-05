@@ -42,6 +42,10 @@ public class Usuario {
 
     private LocalDateTime dataDeDeletado;
 
+    private String versaoTermosAceita;
+
+    private LocalDateTime termosAceitosEm;
+
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL)
     private Login login;
 
@@ -178,6 +182,22 @@ public class Usuario {
 
     public void setDataDeDeletado(LocalDateTime dataDeDeletado) {
         this.dataDeDeletado = dataDeDeletado;
+    }
+
+    public String getVersaoTermosAceita() {
+        return versaoTermosAceita;
+    }
+
+    public void setVersaoTermosAceita(String versaoTermosAceita) {
+        this.versaoTermosAceita = versaoTermosAceita;
+    }
+
+    public LocalDateTime getTermosAceitosEm() {
+        return termosAceitosEm;
+    }
+
+    public void setTermosAceitosEm(LocalDateTime termosAceitosEm) {
+        this.termosAceitosEm = termosAceitosEm;
     }
 
     public List<Produto> getProdutosFavoritos() {
