@@ -64,6 +64,7 @@ class PedidoRepositoryTest {
     void deveFiltrarBuscaSemDiferenciarMaiusculasEtapaStatusEResponsavel() {
         Page<Pedido> resultado = pedidoRepository.buscarPedidos(
                 "Finalizados", "concluído", "CLIENTE BUSCA", responsavel.getId(), true,
+                List.of("design", "finalizado", "finalizados", "cancelado"), true,
                 PageRequest.of(0, 10, Sort.by(Sort.Order.desc("dataPedido"), Sort.Order.asc("id"))));
 
         assertEquals(1, resultado.getTotalElements());
@@ -73,13 +74,13 @@ class PedidoRepositoryTest {
     @Test
     void deveBuscarPorVendedorResponsavelENumeroEPaginarAntesDeCalcularTotais() {
         Page<Pedido> porVendedor = pedidoRepository.buscarPedidos(
-                null, null, "VENDEDOR ALFA", null, false, PageRequest.of(0, 10));
+                null, null, "VENDEDOR ALFA", null, false, List.of("design"), true, PageRequest.of(0, 10));
         Page<Pedido> porResponsavel = pedidoRepository.buscarPedidos(
-                null, null, "responsável design", null, false, PageRequest.of(0, 10));
+                null, null, "responsável design", null, false, List.of("design"), true, PageRequest.of(0, 10));
         Page<Pedido> porNumero = pedidoRepository.buscarPedidos(
-                null, null, "num-001", null, false, PageRequest.of(0, 10));
+                null, null, "num-001", null, false, List.of("design"), true, PageRequest.of(0, 10));
         Page<Pedido> primeiraPagina = pedidoRepository.buscarPedidos(
-                null, null, null, null, true,
+                null, null, null, null, true, List.of("design"), true,
                 PageRequest.of(0, 1, Sort.by(Sort.Order.asc("id"))));
 
         assertEquals(5, porVendedor.getTotalElements());
@@ -89,6 +90,28 @@ class PedidoRepositoryTest {
         assertEquals(2, primeiraPagina.getTotalPages());
         assertEquals(1, primeiraPagina.getSize());
         assertEquals(0, primeiraPagina.getNumber());
+    }
+
+    @Test
+    void deveFiltrarEtapasPermitidasAntesDePaginarEContar() {
+        Page<Pedido> resultado = pedidoRepository.buscarPedidos(
+                null, null, null, null, false, List.of("design"), false,
+                PageRequest.of(0, 1, Sort.by(Sort.Order.asc("id"))));
+
+        assertEquals(2, resultado.getTotalElements());
+        assertEquals(2, resultado.getTotalPages());
+        assertEquals(1, resultado.getContent().size());
+        assertEquals("Design", resultado.getContent().getFirst().getEtapaPedido());
+    }
+
+    @Test
+    void deveFiltrarEtapaFinalizados() {
+        Page<Pedido> resultado = pedidoRepository.buscarPedidos(
+                null, null, null, null, false, List.of("finalizados"), false,
+                PageRequest.of(0, 10));
+
+        assertEquals(1, resultado.getTotalElements());
+        assertEquals("Finalizados", resultado.getContent().getFirst().getEtapaPedido());
     }
 
     @Test

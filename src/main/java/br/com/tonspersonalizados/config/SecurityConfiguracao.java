@@ -1,5 +1,7 @@
 package br.com.tonspersonalizados.config;
 
+import br.com.tonspersonalizados.service.usuarios.AceiteTermosService;
+import br.com.tonspersonalizados.service.usuarios.AutenticacaoService;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,8 +26,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import br.com.tonspersonalizados.service.usuarios.AutenticacaoService;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
@@ -35,6 +36,8 @@ public class SecurityConfiguracao {
     private final AutenticacaoService autenticacaoService;
 
     private final AutenticacaoEntryPoint autenticacaoJwtEntryPoint;
+    private final AceiteTermosService aceiteTermosService;
+    private final ObjectMapper objectMapper;
 
     private static final String[] URLS_PERMITIDAS = {
             "/swagger-ui/**",
@@ -63,9 +66,13 @@ public class SecurityConfiguracao {
 
 
     public SecurityConfiguracao(AutenticacaoEntryPoint autenticacaoJwtEntryPoint,
-                                @Lazy AutenticacaoService autenticacaoService) {
+                                @Lazy AutenticacaoService autenticacaoService,
+                                AceiteTermosService aceiteTermosService,
+                                ObjectMapper objectMapper) {
         this.autenticacaoJwtEntryPoint = autenticacaoJwtEntryPoint;
         this.autenticacaoService = autenticacaoService;
+        this.aceiteTermosService = aceiteTermosService;
+        this.objectMapper = objectMapper;
     }
 
     @Bean
@@ -89,6 +96,9 @@ public class SecurityConfiguracao {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         http.addFilterBefore(jwtAuthenticationFilterBean(), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterAfter(
+                new AceiteTermosFilter(aceiteTermosService, objectMapper),
+                AutenticacaoFilter.class);
 
         return http.build();
     }

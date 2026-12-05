@@ -153,7 +153,9 @@ public class PedidoService {
             String status,
             String busca,
             Long responsavelId,
-            boolean somenteAtivos) {
+            boolean somenteAtivos,
+            List<String> etapasPermitidas,
+            boolean todasEtapas) {
         Sort sort = mapearOrdenacao(pageable.getSort());
         Pageable pageableOrdenado = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
         Page<Pedido> pedidos = pedidoRepository.buscarPedidos(
@@ -162,6 +164,8 @@ public class PedidoService {
                 normalizarFiltro(busca),
                 responsavelId,
                 somenteAtivos,
+                etapasPermitidas,
+                todasEtapas,
                 pageableOrdenado);
 
         return pedidos.map(pedido ->
