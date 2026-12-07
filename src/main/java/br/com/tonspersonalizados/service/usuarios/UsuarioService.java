@@ -231,6 +231,9 @@ public class UsuarioService {
 
         usuarioExistente.setNome(usuarioDto.getNome());
         usuarioExistente.setTelefone(usuarioDto.getTelefone());
+        if (usuarioDto.getDataNascimento() != null) {
+            usuarioExistente.setDataNascimento(usuarioDto.getDataNascimento());
+        }
 
         usuarioExistente.getLogin().setEmail(usuarioDto.getEmail());
 

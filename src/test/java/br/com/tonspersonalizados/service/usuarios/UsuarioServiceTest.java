@@ -272,6 +272,26 @@ class UsuarioServiceTest {
     @DisplayName("atualizar (por id)")
     class AtualizarPorIdTest {
 
+        @Test
+        @DisplayName("Deve atualizar a data de nascimento quando informada")
+        void deveAtualizarDataNascimento() {
+            LocalDate dataNascimento = LocalDate.of(1995, 1, 1);
+            Usuario existente = usuarioComLogin("a@a.com");
+            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
+
+            UsuarioAtualizarRequestDto dto = mock(UsuarioAtualizarRequestDto.class);
+            when(dto.getNome()).thenReturn("Novo");
+            when(dto.getEmail()).thenReturn("novo@a.com");
+            when(dto.getTelefone()).thenReturn("11999998888");
+            when(dto.getDataNascimento()).thenReturn(dataNascimento);
+            when(dto.getIdEmpresa()).thenReturn(null);
+
+            usuarioService.atualizar(1L, dto);
+
+            assertEquals(dataNascimento, existente.getDataNascimento());
+            verify(usuarioRepository).save(existente);
+        }
+
         // Teste A: idEmpresa != null + endereço NOVO (usuário sem endereço).
         @Test
         @DisplayName("Deve vincular empresa e criar endereço novo quando informados")
