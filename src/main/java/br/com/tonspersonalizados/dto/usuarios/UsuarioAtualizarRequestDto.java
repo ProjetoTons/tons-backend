@@ -1,11 +1,11 @@
 package br.com.tonspersonalizados.dto.usuarios;
 
-import jakarta.persistence.Column;
-import jakarta.validation.constraints.*;
-import org.hibernate.validator.constraints.br.CNPJ;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public class UsuarioAtualizarRequestDto {
 
@@ -21,6 +21,8 @@ public class UsuarioAtualizarRequestDto {
     @NotNull
     @Size(min = 11, max = 11)
     private String telefone;
+
+    private LocalDate dataNascimento;
 
     private Long idEmpresa;
 
@@ -48,6 +50,14 @@ public class UsuarioAtualizarRequestDto {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public LocalDate getDataNascimento() {
+        return dataNascimento;
+    }
+
+    public void setDataNascimento(LocalDate dataNascimento) {
+        this.dataNascimento = dataNascimento;
     }
 
     public Long getIdEmpresa() { return idEmpresa; }
