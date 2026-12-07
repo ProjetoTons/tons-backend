@@ -380,6 +380,26 @@ class UsuarioServiceTest {
     @DisplayName("atualizarFuncionario")
     class AtualizarFuncionarioTest {
 
+        @Test
+        @DisplayName("Deve atualizar a data de nascimento do funcionário")
+        void deveAtualizarDataNascimento() {
+            LocalDate dataNascimento = LocalDate.of(1990, 5, 20);
+            Usuario existente = usuarioComLogin("f@f.com");
+            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
+
+            FuncionarioAtualizarRequestDto dto = mock(FuncionarioAtualizarRequestDto.class);
+            when(dto.getNome()).thenReturn("Funcionário");
+            when(dto.getDataNascimento()).thenReturn(dataNascimento);
+            when(dto.getFotoUrl()).thenReturn(existente.getFotoUrl());
+            when(dto.getAcessos()).thenReturn(List.of(1L));
+            when(acessoService.listarAcessosById(List.of(1L))).thenReturn(List.of(new Acesso()));
+
+            usuarioService.atualizarFuncionario(1L, dto);
+
+            assertEquals(dataNascimento, existente.getDataNascimento());
+            verify(usuarioRepository).save(existente);
+        }
+
         // Sucesso com troca de foto cobre o branch verdadeiro (deletar no Cloudinary) + acessos + save.
         @Test
         @DisplayName("Deve trocar a foto e apagar a antiga quando a URL mudar")
