@@ -3,6 +3,7 @@ package br.com.tonspersonalizados.dto.usuarios;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.URL;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class FuncionarioAtualizarRequestDto {
@@ -19,6 +20,8 @@ public class FuncionarioAtualizarRequestDto {
     @NotNull
     @Size(min = 11, max = 11)
     private String telefone;
+
+    private LocalDate dataNascimento;
 
     @NotEmpty
     private List<Long> acessos;
@@ -69,5 +72,13 @@ public class FuncionarioAtualizarRequestDto {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public LocalDate getDataNascimento() {
+        return dataNascimento;
+    }
+
+    public void setDataNascimento(LocalDate dataNascimento) {
+        this.dataNascimento = dataNascimento;
     }
 }

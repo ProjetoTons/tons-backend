@@ -302,6 +302,9 @@ public class UsuarioService {
         UsuarioLogDto valorAnterior = UsuarioLogDto.from(funcionarioExistente);
 
         funcionarioExistente.setNome(funcionarioDto.getNome());
+        if (funcionarioDto.getDataNascimento() != null) {
+            funcionarioExistente.setDataNascimento(funcionarioDto.getDataNascimento());
+        }
 
         if (funcionarioDto.getFotoUrl() != null && !funcionarioDto.getFotoUrl().isBlank() && !funcionarioDto.getFotoUrl().equals(funcionarioExistente.getFotoUrl())){
             if (funcionarioExistente.getFotoPublicId() != null && !funcionarioExistente.getFotoPublicId().isBlank()) {
