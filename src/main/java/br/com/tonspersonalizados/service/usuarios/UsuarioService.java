@@ -7,9 +7,6 @@ import java.util.List;
 import br.com.tonspersonalizados.dto.usuarios.*;
 import br.com.tonspersonalizados.entity.AcaoLog;
 import br.com.tonspersonalizados.service.LogSistemaService;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -64,7 +61,6 @@ public class UsuarioService {
 
     }
 
-    @CacheEvict(cacheNames = "clientes", allEntries = true)
     public void cadastrar(UsuarioRequestDto usuarioDto) {
 
         Usuario usuario = new Usuario();
@@ -110,7 +106,6 @@ public class UsuarioService {
                 null, UsuarioLogDto.from(usuario));
     }
 
-    @CacheEvict(cacheNames = "funcionarios", allEntries = true)
     public void cadastrarFuncionario(FuncionarioRequestDto funcionarioDto) {
         Usuario funcionario = new Usuario();
         funcionario.setFuncionario(true);
@@ -153,7 +148,6 @@ public class UsuarioService {
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado"));
     }
 
-    @Cacheable(cacheNames = "usuarioPerfil", key = "#id")
     public UsuarioResponseDto buscarPorIdDto(Long id) {
         Usuario usuario = usuarioRepository
                 .findById(id)
@@ -188,7 +182,6 @@ public class UsuarioService {
         return dto;
     }
 
-    @Cacheable(cacheNames = "funcionarios", key = "'todos'")
     public List<FuncionarioResponseDto> listarFuncionarios() {
 
         return usuarioRepository.findAllByIsFuncionarioIsTrueAndDataDeDeletadoIsNull()
@@ -211,7 +204,6 @@ public class UsuarioService {
                 }).toList();
     }
 
-    @Cacheable(cacheNames = "clientes", key = "'todos'")
     public List<ClienteResponseDto> listarClientes() {
         return usuarioRepository.findAllByIsFuncionarioIsFalseAndDataDeDeletadoIsNull()
                 .stream()
@@ -229,10 +221,6 @@ public class UsuarioService {
                 }).toList();
     }
 
-    @Caching(evict = {
-            @CacheEvict(cacheNames = "usuarioPerfil", key = "#id"),
-            @CacheEvict(cacheNames = "clientes", allEntries = true)
-    })
     public void atualizar(Long id, UsuarioAtualizarRequestDto usuarioDto) {
         validarProprietarioOuFalhar(id);
 
@@ -304,10 +292,6 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
-    @Caching(evict = {
-            @CacheEvict(cacheNames = "usuarioPerfil", key = "#id"),
-            @CacheEvict(cacheNames = "funcionarios", allEntries = true)
-    })
     public void atualizarFuncionario(Long id, FuncionarioAtualizarRequestDto funcionarioDto) {
         Usuario funcionarioExistente = usuarioRepository.findById(id)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Funcionário não encontrado"));
@@ -339,11 +323,6 @@ public class UsuarioService {
                 valorAnterior, UsuarioLogDto.from(funcionarioExistente));
     }
 
-    @Caching(evict = {
-            @CacheEvict(cacheNames = "usuarioPerfil", key = "#id"),
-            @CacheEvict(cacheNames = "funcionarios", allEntries = true),
-            @CacheEvict(cacheNames = "clientes", allEntries = true)
-    })
     public void deletar(Long id) {
         // Soft-delete
         Usuario usuario = usuarioRepository.findById(id)
@@ -364,7 +343,6 @@ public class UsuarioService {
     }
 
 
-    @CacheEvict(cacheNames = "usuarioPerfil", key = "#idUsuario")
     public Endereco cadastrarEnderecoUsuario(EnderecoRequestDto enderecoDto, Long idUsuario) {
 
         Usuario usuario = usuarioRepository.findById(idUsuario)
@@ -394,7 +372,6 @@ public class UsuarioService {
 
     }
 
-    @CacheEvict(cacheNames = "usuarioPerfil", key = "#id")
     public Endereco atualizarEndereco(EnderecoRequestDto enderecoDto, Long id) {
 
         Endereco enderecoExistente = enderecoRepository.findByUsuarioId(id)
@@ -412,7 +389,6 @@ public class UsuarioService {
 
     }
 
-    @CacheEvict(cacheNames = "usuarioPerfil", key = "#id")
     public void deletarEndereco(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(UsuarioNaoEncontradoException::new);

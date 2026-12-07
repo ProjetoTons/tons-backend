@@ -32,10 +32,7 @@ public class RedisCacheConfig {
                                 "produtosPorCategoria", defaultConfiguration.entryTtl(Duration.ofSeconds(30)),
                                 "produtoPorId", defaultConfiguration.entryTtl(Duration.ofMinutes(10)),
                                 "categorias", defaultConfiguration.entryTtl(Duration.ofMinutes(5)),
-                                "acessos", defaultConfiguration.entryTtl(Duration.ofMinutes(30)),
-                                "funcionarios", defaultConfiguration.entryTtl(Duration.ofMinutes(15)),
-                                "usuarioPerfil", defaultConfiguration.entryTtl(Duration.ofMinutes(5)),
-                                "clientes", defaultConfiguration.entryTtl(Duration.ofMinutes(2)));
+                                "acessos", defaultConfiguration.entryTtl(Duration.ofMinutes(30)));
 
                 return RedisCacheManager.builder(connectionFactory)
                                 .cacheDefaults(defaultConfiguration)
