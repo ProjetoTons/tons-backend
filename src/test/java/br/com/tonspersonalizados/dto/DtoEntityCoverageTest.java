@@ -18,6 +18,7 @@ import br.com.tonspersonalizados.entity.usuarios.Usuario;
 import br.com.tonspersonalizados.dto.produtos.ProdutoLogDto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -155,16 +156,27 @@ class DtoEntityCoverageTest {
     }
 
     @Test
-    @DisplayName("EnderecoRequestDto - getters")
-    void enderecoRequestDto() {
-        EnderecoRequestDto dto = new EnderecoRequestDto();
-        assertNull(dto.getLogradouro());
-        assertNull(dto.getNumero());
-        assertNull(dto.getCep());
-        assertNull(dto.getComplemento());
-        assertNull(dto.getBairro());
-        assertNull(dto.getCidade());
-        assertNull(dto.getEstado());
+    @DisplayName("EnderecoRequestDto - desserializa os campos do JSON")
+    void enderecoRequestDto() throws Exception {
+        EnderecoRequestDto dto = new ObjectMapper().readValue("""
+                {
+                  "logradouro": "Rua A",
+                  "numero": "10",
+                  "cep": "08260123",
+                  "complemento": "Casa",
+                  "bairro": "Centro",
+                  "cidade": "Sao Paulo",
+                  "estado": "SP"
+                }
+                """, EnderecoRequestDto.class);
+
+        assertEquals("Rua A", dto.getLogradouro());
+        assertEquals("10", dto.getNumero());
+        assertEquals("08260123", dto.getCep());
+        assertEquals("Casa", dto.getComplemento());
+        assertEquals("Centro", dto.getBairro());
+        assertEquals("Sao Paulo", dto.getCidade());
+        assertEquals("SP", dto.getEstado());
     }
 
     @Test
