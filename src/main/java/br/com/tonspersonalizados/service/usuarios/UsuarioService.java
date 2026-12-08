@@ -148,6 +148,12 @@ public class UsuarioService {
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado"));
     }
 
+    public Usuario buscarPorIdComAcessos(Long id) {
+        return usuarioRepository
+                .findWithAcessosById(id)
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado"));
+    }
+
     public UsuarioResponseDto buscarPorIdDto(Long id) {
         Usuario usuario = usuarioRepository
                 .findById(id)
@@ -302,6 +308,7 @@ public class UsuarioService {
         UsuarioLogDto valorAnterior = UsuarioLogDto.from(funcionarioExistente);
 
         funcionarioExistente.setNome(funcionarioDto.getNome());
+        funcionarioExistente.getLogin().setEmail(funcionarioDto.getEmail());
         if (funcionarioDto.getDataNascimento() != null) {
             funcionarioExistente.setDataNascimento(funcionarioDto.getDataNascimento());
         }

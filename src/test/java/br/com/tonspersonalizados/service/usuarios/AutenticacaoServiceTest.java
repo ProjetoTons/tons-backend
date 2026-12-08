@@ -107,6 +107,34 @@ class AutenticacaoServiceTest {
     }
 
     @Nested
+    @DisplayName("loadUserById")
+    class LoadUserByIdTest {
+
+        @Test
+        @DisplayName("Deve retornar UserDetails pelo ID")
+        void deveCarregarUsuarioPorId() {
+            Usuario usuario = usuarioCompleto();
+            usuario.setId(1L);
+            when(usuarioService.buscarPorIdComAcessos(1L)).thenReturn(usuario);
+
+            UserDetails details = autenticacaoService.loadUserById(1L);
+
+            assertNotNull(details);
+            assertEquals("joao@email.com", details.getUsername());
+        }
+
+        @Test
+        @DisplayName("Deve lançar UsernameNotFoundException quando o ID não existir")
+        void deveLancarQuandoIdNaoExiste() {
+            when(usuarioService.buscarPorIdComAcessos(99L))
+                    .thenThrow(new UsuarioNaoEncontradoException("Usuário não encontrado"));
+
+            assertThrows(UsernameNotFoundException.class,
+                    () -> autenticacaoService.loadUserById(99L));
+        }
+    }
+
+    @Nested
     @DisplayName("login")
     class LoginTest {
 
@@ -160,11 +188,31 @@ class AutenticacaoServiceTest {
             when(authenticationManager.authenticate(any()))
                     .thenThrow(new BadCredentialsException("Credenciais inválidas"));
 
-            assertThrows(BadCredentialsException.class, () -> autenticacaoService.login(loginDto));
+            ResponseStatusException excecao = assertThrows(ResponseStatusException.class,
+                    () -> autenticacaoService.login(loginDto));
 
+            assertEquals(HttpStatus.UNAUTHORIZED, excecao.getStatusCode());
+            assertEquals("E-mail ou senha inválidos.", excecao.getReason());
             assertEquals(3, usuario.getLogin().getTentativasLogin());
             assertTrue(usuario.getLogin().getBloqueadoAte().isAfter(LocalDateTime.now()));
             verify(usuarioService).atualizar(usuario);
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro de credenciais inválidas quando o e-mail não existir")
+        void deveRetornarErroQuandoEmailNaoExiste() {
+            LoginRequestDto loginDto = mock(LoginRequestDto.class);
+            when(loginDto.getEmail()).thenReturn("inexistente@email.com");
+            when(usuarioService.buscarPorEmail("inexistente@email.com")).thenReturn(null);
+            when(authenticationManager.authenticate(any()))
+                    .thenThrow(new UsernameNotFoundException("Usuário não encontrado"));
+
+            ResponseStatusException excecao = assertThrows(ResponseStatusException.class,
+                    () -> autenticacaoService.login(loginDto));
+
+            assertEquals(HttpStatus.UNAUTHORIZED, excecao.getStatusCode());
+            assertEquals("E-mail ou senha inválidos.", excecao.getReason());
+            verifyNoInteractions(logSistemaService);
         }
 
         @Test

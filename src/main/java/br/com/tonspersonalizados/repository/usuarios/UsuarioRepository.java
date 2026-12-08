@@ -15,6 +15,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @EntityGraph(attributePaths = "acessos")
     Optional<Usuario> findByLoginEmail(String loginEmail);
 
+    @EntityGraph(attributePaths = "acessos")
+    Optional<Usuario> findWithAcessosById(Long id);
+
     boolean existsByIdAndVersaoTermosAceitaAndTermosAceitosEmIsNotNull(Long id, String versaoTermosAceita);
 
     List<Usuario> findAllByIsFuncionarioIsTrueAndDataDeDeletadoIsNull();
