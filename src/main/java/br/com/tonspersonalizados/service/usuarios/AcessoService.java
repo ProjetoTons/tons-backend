@@ -2,7 +2,6 @@ package br.com.tonspersonalizados.service.usuarios;
 
 import java.util.List;
 
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import br.com.tonspersonalizados.entity.usuarios.Acesso;
@@ -20,7 +19,6 @@ public class AcessoService {
         return acessoRepository.findAllByIdIn(ids);
     }
 
-    @Cacheable(cacheNames = "acessos", key = "'todos'")
     public List<Acesso> listarTodos() {
         return acessoRepository.findAll();
     }
