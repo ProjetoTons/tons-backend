@@ -73,6 +73,23 @@ public class EmpresaService {
         return empresaRepository.save(empresa);
     }
 
+    public Empresa atualizarEmpresa(Long id, EmpresaRequestDto empresaDto) {
+        Empresa empresa = buscarPorId(id);
+
+        if (!empresa.getCnpj().equalsIgnoreCase(empresaDto.getCnpj())
+                && empresaDto.getCnpj().equalsIgnoreCase(cnpjTons)) {
+            throw new CnpjInvalidoException("CNPJ inválido.");
+        }
+
+        empresa.setNomeFantasia(empresaDto.getNomeFantasia());
+        empresa.setEmail(empresaDto.getEmail());
+        empresa.setTelefone(empresaDto.getTelefone());
+        empresa.setRazaoSocial(empresaDto.getRazaoSocial());
+        empresa.setCnpj(empresaDto.getCnpj());
+
+        return empresaRepository.save(empresa);
+    }
+
 
     public Endereco cadastrarEnderecoEmpresa(EnderecoRequestDto enderecoDto, Long idEmpresa) {
 

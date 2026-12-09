@@ -81,6 +81,52 @@ class AceiteTermosFilterTest {
         verify(chain).doFilter(request, response);
     }
 
+    @Test
+    void deveLiberarCriacaoDeEmpresaSemAceite() throws Exception {
+        verificarRotaLiberadaSemAceite("POST", "/empresas", 3L);
+    }
+
+    @Test
+    void deveLiberarAssociacaoDeEmpresaAoProprioUsuarioSemAceite() throws Exception {
+        verificarRotaLiberadaSemAceite("PUT", "/usuarios/3", 3L);
+    }
+
+    @Test
+    void deveLiberarCadastroDeEnderecoDoProprioUsuarioSemAceite() throws Exception {
+        verificarRotaLiberadaSemAceite("POST", "/usuarios/3/endereco", 3L);
+    }
+
+    @Test
+    void deveBloquearCadastroDeEnderecoParaOutroUsuarioSemAceite() throws Exception {
+        AceiteTermosFilter filter = new AceiteTermosFilter(aceiteTermosService, new ObjectMapper());
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/usuarios/4/endereco");
+        request.setServletPath("/usuarios/4/endereco");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+        autenticarUsuario(3L);
+        when(aceiteTermosService.aceitouVersaoAtual(3L)).thenReturn(false);
+        when(aceiteTermosService.getVersaoAtual()).thenReturn("2026-01");
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(403, response.getStatus());
+        verify(chain, never()).doFilter(request, response);
+    }
+
+    private void verificarRotaLiberadaSemAceite(String method, String path, Long usuarioId) throws Exception {
+        AceiteTermosFilter filter = new AceiteTermosFilter(aceiteTermosService, new ObjectMapper());
+        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
+        request.setServletPath(path);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+        autenticarUsuario(usuarioId);
+
+        filter.doFilter(request, response, chain);
+
+        verify(aceiteTermosService, never()).aceitouVersaoAtual(usuarioId);
+        verify(chain).doFilter(request, response);
+    }
+
     private void autenticarUsuario(Long usuarioId) {
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken("usuario", null, List.of());

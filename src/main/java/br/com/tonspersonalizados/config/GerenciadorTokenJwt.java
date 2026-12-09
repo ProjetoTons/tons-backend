@@ -36,6 +36,11 @@ public class GerenciadorTokenJwt {
         return getClaimForToken(token, Claims::getSubject);
     }
 
+    public Long getUserIdFromToken(String token) {
+        Number userId = getClaimForToken(token, claims -> claims.get("UserId", Number.class));
+        return userId == null ? null : userId.longValue();
+    }
+
     public Date getExpirationDateFromToken(String token) {
         return getClaimForToken(token, Claims::getExpiration);
     }
@@ -57,6 +62,11 @@ public class GerenciadorTokenJwt {
     public boolean validateToken(String token, UserDetails userDetails) {
         String username = getUsernameFromToken(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    }
+
+    public boolean validateToken(String token, Long userId) {
+        Long tokenUserId = getUserIdFromToken(token);
+        return userId != null && userId.equals(tokenUserId) && !isTokenExpired(token);
     }
 
     // -------------------------

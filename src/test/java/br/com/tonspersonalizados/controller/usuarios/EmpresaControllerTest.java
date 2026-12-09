@@ -71,6 +71,25 @@ class EmpresaControllerTest {
     }
 
     @Nested
+    @DisplayName("atualizarEmpresa")
+    class AtualizarEmpresaTest {
+
+        @Test
+        @DisplayName("Deve atualizar empresa e retornar 200")
+        void deveAtualizarEmpresaERetornar200() {
+            EmpresaRequestDto dto = new EmpresaRequestDto();
+            Empresa empresa = criarEmpresa();
+            when(empresaService.atualizarEmpresa(1L, dto)).thenReturn(empresa);
+
+            ResponseEntity<Empresa> resposta = controller.atualizarEmpresa(1L, dto);
+
+            assertEquals(200, resposta.getStatusCode().value());
+            assertSame(empresa, resposta.getBody());
+            verify(empresaService).atualizarEmpresa(1L, dto);
+        }
+    }
+
+    @Nested
     @DisplayName("listarTodos")
     class ListarTodosTest {
 

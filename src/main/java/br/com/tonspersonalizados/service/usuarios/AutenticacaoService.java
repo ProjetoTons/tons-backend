@@ -78,6 +78,15 @@ public class AutenticacaoService implements UserDetailsService {
         return new UsuarioDetalhesDto(usuario);
     }
 
+    public UserDetails loadUserById(Long userId) throws UsernameNotFoundException {
+        try {
+            Usuario usuario = usuarioService.buscarPorIdComAcessos(userId);
+            return new UsuarioDetalhesDto(usuario);
+        } catch (UsuarioNaoEncontradoException exception) {
+            throw new UsernameNotFoundException("Usuário não encontrado", exception);
+        }
+    }
+
     public UsuarioTokenDto login(LoginRequestDto loginDto) {
 
         Usuario usuarioTentativa = usuarioService.buscarPorEmail(loginDto.getEmail());
@@ -93,15 +102,18 @@ public class AutenticacaoService implements UserDetailsService {
         final Authentication authentication;
         try {
             authentication = this.authenticationManager.authenticate(credentials);
-        } catch (BadCredentialsException ex) {
+        } catch (BadCredentialsException | UsernameNotFoundException ex) {
             Long idParaLog = usuarioTentativa != null ? usuarioTentativa.getId() : null;
             registrarFalhaLogin(usuarioTentativa);
-            logSistemaService.registrar(
-                    idParaLog, AcaoLog.LOGIN_FALHA, "Usuario",
-                    idParaLog,
-                    "Tentativa de login com falha",
-                    null, null);
-            throw ex;
+            if (idParaLog != null) {
+                logSistemaService.registrar(
+                        idParaLog, AcaoLog.LOGIN_FALHA, "Usuario",
+                        idParaLog,
+                        "Tentativa de login com falha",
+                        null, null);
+            }
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.", ex);
         }
 
         Usuario usuario = usuarioService.buscarPorEmail(loginDto.getEmail());

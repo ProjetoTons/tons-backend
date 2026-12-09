@@ -51,6 +51,21 @@ public class EmpresaController {
         return ResponseEntity.status(201).body(empresaService.cadastrarEmpresa(dto));
     }
 
+    @Operation(summary = "Atualizar dados da empresa", description = "Atualiza os dados gerais de uma empresa específica. Requer autenticação.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Empresa atualizada com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Dados da requisição inválidos"),
+            @ApiResponse(responseCode = "404", description = "Empresa não encontrada"),
+            @ApiResponse(responseCode = "403", description = "Acesso não autorizado")
+    })
+    @PutMapping("/{id}")
+    @SecurityRequirement(name = "Bearer")
+    public ResponseEntity<Empresa> atualizarEmpresa(
+            @PathVariable Long id,
+            @RequestBody @Valid EmpresaRequestDto dto) {
+        return ResponseEntity.ok(empresaService.atualizarEmpresa(id, dto));
+    }
+
     @Operation(summary = "Listar todas as empresas", description = "Retorna uma lista com todas as empresas cadastradas.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso"),

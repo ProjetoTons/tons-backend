@@ -26,7 +26,8 @@ public class LoginController {
     @Operation(summary = "Autenticação (Login)", description = "Realiza a autenticação de um usuário ou funcionário e retorna um token JWT.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Login realizado com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Dados da requisição inválidos")
+            @ApiResponse(responseCode = "400", description = "Dados da requisição inválidos"),
+            @ApiResponse(responseCode = "401", description = "E-mail ou senha inválidos")
     })
     @PostMapping
     //usando o post por ser mais seguro já que ele possui uma critografia própria, melhor para transitar com a senha do usuário

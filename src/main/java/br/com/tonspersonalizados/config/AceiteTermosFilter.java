@@ -14,6 +14,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class AceiteTermosFilter extends OncePerRequestFilter {
 
@@ -21,6 +23,8 @@ public class AceiteTermosFilter extends OncePerRequestFilter {
     private static final String ACEITE_PATH = "/termos/aceite";
     private static final String LOGIN_PATH = "/login";
     private static final String USUARIOS_PATH = "/usuarios";
+    private static final String EMPRESAS_PATH = "/empresas";
+    private static final Pattern USUARIO_PATH = Pattern.compile("^/usuarios/(\\d+)(/endereco)?$");
 
     private final AceiteTermosService aceiteTermosService;
     private final ObjectMapper objectMapper;
@@ -58,6 +62,11 @@ public class AceiteTermosFilter extends OncePerRequestFilter {
             return;
         }
 
+        if (isAllowedDuringOnboarding(request, usuarioId)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         if (!aceiteTermosService.aceitouVersaoAtual(usuarioId)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -69,5 +78,22 @@ public class AceiteTermosFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isAllowedDuringOnboarding(HttpServletRequest request, Long usuarioId) {
+        String method = request.getMethod();
+        String path = request.getServletPath();
+
+        if ("POST".equals(method) && EMPRESAS_PATH.equals(path)) {
+            return true;
+        }
+
+        Matcher usuarioPath = USUARIO_PATH.matcher(path);
+        if (!usuarioPath.matches() || !usuarioId.toString().equals(usuarioPath.group(1))) {
+            return false;
+        }
+
+        return ("PUT".equals(method) && usuarioPath.group(2) == null)
+                || ("POST".equals(method) && "/endereco".equals(usuarioPath.group(2)));
     }
 }

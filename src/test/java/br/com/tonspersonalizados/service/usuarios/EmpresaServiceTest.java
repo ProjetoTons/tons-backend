@@ -128,6 +128,64 @@ class EmpresaServiceTest {
     }
 
     @Nested
+    @DisplayName("atualizarEmpresa")
+    class AtualizarEmpresaTest {
+
+        @Test
+        @DisplayName("Deve atualizar os dados gerais sem alterar os demais dados da empresa")
+        void deveAtualizarDadosGerais() {
+            Empresa empresa = new Empresa();
+            empresa.setCnpj("11111111000111");
+            empresa.setMetaSemanal(new BigDecimal("500"));
+            when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+            when(empresaRepository.save(empresa)).thenReturn(empresa);
+
+            EmpresaRequestDto dto = mock(EmpresaRequestDto.class);
+            when(dto.getNomeFantasia()).thenReturn("Nova Fantasia");
+            when(dto.getEmail()).thenReturn("nova@empresa.com");
+            when(dto.getTelefone()).thenReturn("11999999999");
+            when(dto.getRazaoSocial()).thenReturn("Nova Razao Social");
+            when(dto.getCnpj()).thenReturn("22222222000122");
+
+            Empresa resultado = empresaService.atualizarEmpresa(1L, dto);
+
+            assertSame(empresa, resultado);
+            assertEquals("Nova Fantasia", empresa.getNomeFantasia());
+            assertEquals("nova@empresa.com", empresa.getEmail());
+            assertEquals("11999999999", empresa.getTelefone());
+            assertEquals("Nova Razao Social", empresa.getRazaoSocial());
+            assertEquals("22222222000122", empresa.getCnpj());
+            assertEquals(new BigDecimal("500"), empresa.getMetaSemanal());
+            verify(empresaRepository).save(empresa);
+        }
+
+        @Test
+        @DisplayName("Deve lançar exceção quando a empresa não existir")
+        void deveLancarQuandoEmpresaNaoExiste() {
+            when(empresaRepository.findById(99L)).thenReturn(Optional.empty());
+
+            assertThrows(EmpresaNaoEncontradoException.class,
+                    () -> empresaService.atualizarEmpresa(99L, mock(EmpresaRequestDto.class)));
+            verify(empresaRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Não deve permitir alterar o CNPJ para o CNPJ da Tons")
+        void naoDevePermitirCnpjDaTons() {
+            Empresa empresa = new Empresa();
+            empresa.setCnpj("11111111000111");
+            when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+
+            EmpresaRequestDto dto = mock(EmpresaRequestDto.class);
+            when(dto.getCnpj()).thenReturn(CNPJ_TONS);
+
+            assertThrows(CnpjInvalidoException.class,
+                    () -> empresaService.atualizarEmpresa(1L, dto));
+            verify(empresaRepository, never()).save(any());
+        }
+    }
+
+    @Nested
     @DisplayName("endereço da empresa")
     class EnderecoTest {
 

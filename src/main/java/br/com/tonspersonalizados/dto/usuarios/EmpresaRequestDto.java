@@ -21,6 +21,7 @@ public class EmpresaRequestDto {
     private String razaoSocial;
 
     @CNPJ
+    @NotNull
     private String cnpj;
 
 

@@ -381,14 +381,15 @@ class UsuarioServiceTest {
     class AtualizarFuncionarioTest {
 
         @Test
-        @DisplayName("Deve atualizar a data de nascimento do funcionário")
-        void deveAtualizarDataNascimento() {
+        @DisplayName("Deve atualizar o e-mail e a data de nascimento do funcionário")
+        void deveAtualizarEmailEDataNascimento() {
             LocalDate dataNascimento = LocalDate.of(1990, 5, 20);
             Usuario existente = usuarioComLogin("f@f.com");
             when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
 
             FuncionarioAtualizarRequestDto dto = mock(FuncionarioAtualizarRequestDto.class);
             when(dto.getNome()).thenReturn("Funcionário");
+            when(dto.getEmail()).thenReturn("novo@f.com");
             when(dto.getDataNascimento()).thenReturn(dataNascimento);
             when(dto.getFotoUrl()).thenReturn(existente.getFotoUrl());
             when(dto.getAcessos()).thenReturn(List.of(1L));
@@ -396,6 +397,7 @@ class UsuarioServiceTest {
 
             usuarioService.atualizarFuncionario(1L, dto);
 
+            assertEquals("novo@f.com", existente.getLogin().getEmail());
             assertEquals(dataNascimento, existente.getDataNascimento());
             verify(usuarioRepository).save(existente);
         }
